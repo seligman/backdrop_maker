@@ -32,6 +32,11 @@ function paint(canvas,state){
   const ramp=Array.from({length:513},(_,i)=>{const k=min(3,i>>7);return blend(p[k],p[k+1],i/128-k)});
   const shade=t=>ramp[round(sat(t)*512)],rgbRamp=ramp.map(rgb);
   const rect=(col,x=0,y=0,w=W,h=H)=>{C.fillStyle=col;C.fillRect(x,y,w,h)};
+  // A scratch canvas. A browser with no OffscreenCanvas draws on the main thread only, where a canvas element does.
+  const offscreen=(w,h)=>{
+    if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h);
+    const c=document.createElement('canvas');c.width=w;c.height=h;return c;
+  };
   function stops(g,list){for(let i=0;i<list.length;i++){const e=list[i];if(Array.isArray(e))g.addColorStop(e[0],e[1]);else g.addColorStop(i/(list.length-1),e)}return g}
   const linear=(x,y,a,b,...cols)=>stops(C.createLinearGradient(x,y,a,b),cols);
   const vertical=(start,end,...cols)=>linear(0,start,0,end,...cols);
@@ -173,19 +178,104 @@ function paint(canvas,state){
   // @include draw/twinkle.js
   // @include draw/library.js
   // @include draw/allcolors.js
+  // @include draw/magnet.js
+  // @include draw/caustics.js
+  // @include draw/flowribbons.js
+  // @include draw/lanterns.js
+  // @include draw/midcentury.js
+  // @include draw/woodgrain.js
+  // @include draw/agate.js
+  // @include draw/asanoha.js
+  // @include draw/birch.js
+  // @include draw/bridgefog.js
+  // @include draw/burningship.js
+  // @include draw/chladni.js
+  // @include draw/clifford.js
+  // @include draw/cracks.js
+  // @include draw/deepfield.js
+  // @include draw/domaincolor.js
+  // @include draw/ford.js
+  // @include draw/frost.js
+  // @include draw/harmonics.js
+  // @include draw/hyperbolic.js
+  // @include draw/kelp.js
+  // @include draw/knotwork.js
+  // @include draw/kumiko.js
+  // @include draw/lewitt.js
+  // @include draw/lorenz.js
+  // @include draw/maurer.js
+  // @include draw/meteors.js
+  // @include draw/miura.js
+  // @include draw/molnar.js
+  // @include draw/mudcloth.js
+  // @include draw/newton.js
+  // @include draw/octagonal.js
+  // @include draw/pebbles.js
+  // @include draw/pendulum.js
+  // @include draw/quasicrystal.js
+  // @include draw/rainwindow.js
+  // @include draw/regatta.js
+  // @include draw/ringworld.js
+  // @include draw/ripples.js
+  // @include draw/riso.js
+  // @include draw/rivers.js
+  // @include draw/saguaro.js
+  // @include draw/sashiko.js
+  // @include draw/schotter.js
+  // @include draw/seigaiha.js
+  // @include draw/shippo.js
+  // @include draw/stainedglass.js
+  // @include draw/stalks.js
+  // @include draw/standardmap.js
+  // @include draw/supershape.js
+  // @include draw/tidepool.js
+  // @include draw/turing.js
+  // @include draw/volcano.js
+  // @include draw/wallgroup.js
+  // @include draw/wheat.js
+  // @include draw/snowvillage.js
+  // @include draw/hilbert.js
+  // @include draw/bifurcation.js
+  // @include draw/collatz.js
+  // @include draw/curlsmoke.js
+  // @include draw/gosper.js
+  // @include draw/growth.js
+  // @include draw/harmonograph.js
+  // @include draw/kente.js
+  // @include draw/lyapunov.js
+  // @include draw/nouveau.js
+  // @include draw/riley.js
+  // @include draw/sandpile.js
+  // @include draw/sierpinski.js
+  // @include draw/torusknot.js
+  // @include draw/mondrian.js
+  // @include draw/physarum.js
+  // @include draw/sunflower.js
+  // @include draw/tenprint.js
 
-  ({harbor,forest,synth,coast,balloons,storm,eclipse,galaxy,trails,phases,garden,fern,jelly,koi,snow,rings,truchet,deco,plaid,chips,circuits,weave,cubes,honey,warp,rosette,kaleido,marble,bokeh,wind,wave,lava,ridges,silk,facets,aurora,contours,chart,dunes,dots,orbits,bloom,mosaic,lunar,paper,glass,bauhaus,solid,buddha,mandel,julia,flame,apollo,dragon,canopy,blackhole,comet,moonscape,canyon,terraces,icebergs,lighthouse,lavender,coral,peacock,nautilus,dandelion,bamboo,azulejo,girih,parquet,quilt,shibori,penrose,moire,strings,prism,smoke,watercolor,lights,brush,maze,sconces,twinkle,library,allcolors})[id]();
+  ({harbor,forest,synth,coast,balloons,storm,eclipse,galaxy,trails,phases,garden,fern,jelly,koi,snow,rings,truchet,deco,plaid,chips,circuits,weave,cubes,honey,warp,rosette,kaleido,marble,bokeh,wind,wave,lava,ridges,silk,facets,aurora,contours,chart,dunes,dots,orbits,bloom,mosaic,lunar,paper,glass,bauhaus,solid,buddha,mandel,julia,flame,apollo,dragon,canopy,blackhole,comet,moonscape,canyon,terraces,icebergs,lighthouse,lavender,coral,peacock,nautilus,dandelion,bamboo,azulejo,girih,parquet,quilt,shibori,penrose,moire,strings,prism,smoke,watercolor,lights,brush,maze,sconces,twinkle,library,allcolors,magnet,caustics,flowribbons,lanterns,midcentury,woodgrain,agate,asanoha,birch,bridgefog,burningship,chladni,clifford,cracks,deepfield,domaincolor,ford,frost,harmonics,hyperbolic,kelp,knotwork,kumiko,lewitt,lorenz,maurer,meteors,miura,molnar,mudcloth,newton,octagonal,pebbles,pendulum,quasicrystal,rainwindow,regatta,ringworld,ripples,riso,rivers,saguaro,sashiko,schotter,seigaiha,shippo,stainedglass,stalks,standardmap,supershape,tidepool,turing,volcano,wallgroup,wheat,snowvillage,hilbert,bifurcation,collatz,curlsmoke,gosper,growth,harmonograph,kente,lyapunov,nouveau,riley,sandpile,sierpinski,torusknot,mondrian,physarum,sunflower,tenprint})[id]();
   C.restore();
   const strength=state.grain*.48*min(1,s**.43),bright=state.brightness/100;
   const amount=(state.intensity??100)*.01,base=rgb(p[0]).map(c=>c*(1-amount));
   if(strength>0||bright!==1||amount!==1){
-    const out=C.getImageData(0,0,canvas.width,canvas.height),data=out.data,grain=random(3568);
+    const out=C.getImageData(0,0,canvas.width,canvas.height),data=out.data;
+    // The grain PRNG is random(3568) inlined; n is 0 without grain, and amount 1 / bright 1 multiply by exactly 1.
+    let a=(seed^Math.imul(3569,0x9e3779b1))>>>0;
+    const q=amount!==1||bright!==1,b0=base[0],b1=base[1],b2=base[2];
     for(let k=0;k<data.length;k+=4){
-      const n=(grain()+grain()-1)*strength*1.72;
-      data[k]=((data[k]+n)*amount+base[0])*bright;
-      data[k+1]=((data[k+1]+n)*amount+base[1])*bright;
-      data[k+2]=((data[k+2]+n)*amount+base[2])*bright;
+      let n=0;
+      if(strength>0){
+        a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);const u=((t^(t>>>14))>>>0)/4294967296;
+        a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);
+        n=(u+((t^(t>>>14))>>>0)/4294967296-1)*strength*1.72;
+      }
+      if(q){
+        data[k]=((data[k]+n)*amount+b0)*bright;
+        data[k+1]=((data[k+1]+n)*amount+b1)*bright;
+        data[k+2]=((data[k+2]+n)*amount+b2)*bright;
+      }else{data[k]=data[k]+n;data[k+1]=data[k+1]+n;data[k+2]=data[k+2]+n}
     }
+    if(state.subdued){subdue(canvas,state.darkText,out);return}
     C.putImageData(out,0,0);
   }
   if(state.subdued)subdue(canvas,state.darkText);

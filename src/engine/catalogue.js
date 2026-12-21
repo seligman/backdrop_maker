@@ -265,6 +265,120 @@ Object.assign(palettes,Object.fromEntries(Object.entries({
   'Lullaby':'1d2f78 2f56b4 5f8edb a9caf2 fff2b0',
   'Mahogany':'0c0806 34190e 77401f cf8838 ffe1a3'
 }).map(([n,s])=>[n,s.split(' ').map(x=>'#'+x)])));
+// From github.com/WPTK/ADSBx-Altitude-Colors (MIT licence), by way of WPTK's fork of the studio.
+Object.assign(palettes,Object.fromEntries(Object.entries({
+  'Peacock II':'1f75fe 009fa9 00a499 63a600 00ad65',
+  'Scarlet macaw':'1f75fe 0098a0 ff6400 ff9130 e4d507',
+  'Kingfisher':'a81b12 b33300 9744c3 0074da ff8000',
+  'Iris II':'7836d9 9f60d9 ef86c3 ff9b7d efcc00',
+  'Lagoon II':'1f75fe c2b280 00d2f6 00dbea 24e0da',
+  'Rainbow lorikeet':'4169e1 0bab50 00a9dd 00c5d1 68ff33',
+  'Mandrill':'6a0dad 9a63de b55cd9 be9600 ff9022',
+  'Gouldian finch':'6811af 0066a9 4169e1 ff0000 00a56d',
+  'Green-and-black poison dart frog':'000000 0000ff 228b22 40e0d0 00ff00',
+  'Golden pheasant':'000000 008000 ff2400 ffa500 ffd700',
+  'Dusk':'ed2939 f65500 c57df7 ff8229 fb81c9',
+  'Supercell sky':'0087bd 00b1a9 10c97b 9ecd2e f5bd1f',
+  'Twilight rose':'aa51c3 766ec8 fc41b2 c48dff 87cefa',
+  'Aurora borealis':'8800ff 00a9ff ffaa44 fed500 92ff00',
+  'NEXRAD radar':'0000f6 9955c9 ff00ff e7c000 ffff00',
+  'Warming stripes':'67000d cb181d 4292c6 fc9272 fee0d2',
+  'Weather map temperatures':'716eee fe1284 ff7bc3 19c5ff c5ee03',
+  'Koppen climates':'960000 b46400 6496ff ffcd00 64ffff',
+  'Saffir-Simpson hurricane':'a188fc ff9e59 6ec1ea ffd98c ffffd9',
+  'US AQI':'7e0023 8f3f97 ff0000 00e400 ffff00',
+  'European EAQI':'960032 7d2181 ff5050 50f0e6 f0e641',
+  'Spectrum II':'0062ff ff6e00 00d5ff 53ff00 d5ff00',
+  'Universal indicator':'8000ff 008fd0 00a096 fe7c0b fac400',
+  'Neon sign':'5040ff 008ee0 ff757e ff9e80 00ffef',
+  'Flame test':'960018 008000 dc143c c8a2c8 ffff00',
+  'Ember II':'8b0000 f50000 ff660a ff9900 efcc00',
+  'Anodised titanium':'800080 0000ff 008000 ffc0cb ffd700',
+  'Stainless heat tint':'00008b 0000ff a52a2a ff00ff ffffe0',
+  'Gems by hardness':'26619c e0115f 9966cc 0bda51 ffbf00',
+  'Deep time':'812b92 f04028 34b2c9 7fc64e ffe619',
+  'Turbo':'c32503 3d9efe fdae35 2aefa1 8bff4b',
+  'Plasma':'ab2494 d5536f ed7953 fba238 f7e425',
+  'Viridis':'3b528b 24878e 28ae80 73d056 fde725',
+  'Magma':'8c2981 d0416f f4695c fea36f fcf0b2',
+  'Inferno':'7f1e6c c33b4f ea632a fb9b06 f1ef75',
+  'Cividis':'5b606e 838179 a59c74 c8b866 fce236',
+  'Buda':'b302b3 cd4f7e eb6f60 eaaf61 eae365',
+  'Hawaii':'8a0079 a45d3f b0962d 9cdd7f aee6fc',
+  'Batlow':'2c665d 627941 c8913b fdb1ab faccfa',
+  'Thermal':'7c4d90 b15f82 e4735f fb9f3d f4dc4b',
+  'Helix':'1e6542 877a3a ce7d8c cda2e0 cce9ef',
+  'Yellow-orange-red':'800026 ea2920 fd8c3c fece6a ffffcc',
+  'Yellow-green-blue':'081d58 225ca7 2b9fc2 76cabc e6f5b2',
+  'Cool (cyan to magenta)':'b649ff 926dff ff00ff 49b6ff 00ffff',
+  'CMR map':'1e1e64 782e9b f73f2d e69107 e7e787',
+  'BRG (blue, red, green)':'4800b7 0000ff da0025 fe0100 00ff00',
+  'Seismic':'000092 2121ff 5d5dff ff6969 ffe5e5',
+  'Gist earth':'112977 368771 5ea04b c1a367 e1bfb0',
+  'Terrain to sky':'aa8753 baae9a cac3b8 bdcc96 efebc0',
+  'Purple to amber':'380b5c b05606 e9932d cbc9e2 f7f7f6',
+  'Tol bright':'aa3377 228833 ee6677 ccbb44 66ccee',
+  'Tol muted':'332288 117733 cc6677 44aa99 ddcc77',
+  'ColorBrewer Set1':'984ea3 e41a1c 999999 ff7f00 ffff33',
+  'Tableau 10 (tab10)':'8c564b 1f77b4 7f7f7f e377c2 bcbd22',
+  'IBM Carbon categorical':'012749 8a3800 9f1853 a56eff b28600',
+  'ZX Spectrum':'0000d8 d80000 d800d8 00d8d8 d8d800',
+  'Colodore C64':'2e2c9b 8e3c97 706deb 75cec8 a9ff9f',
+  'VIC-20 VIC chip':'42348b 7e70ca 559e4a 85d4dc ffffb0',
+  'Apple II lo-res':'843d52 00a360 ffa0d0 d0c3ff d0dd8d',
+  'CPC off-primaries':'00007f 0080ff ff0080 ff7f00 80ff00',
+  'Classic Mac 16':'562c05 0000d4 90713a 1fb714 fcf305',
+  'Windows 16 dark then bright':'000080 0000ff 808000 ff00ff ffff00',
+  'Intellivision STIC':'002dff 546e00 00a756 75cc80 faea50',
+  'PICO-8':'7e2553 008751 ff004d ffa300 ffec27',
+  'Tokyo Night':'ff007c 41a6b5 7aa2f7 ff9e64 9ece6a',
+  'VS Code Dark+ tokens':'d16969 569cd6 ce9178 b5cea8 dcdcaa',
+  'Solarized accents':'dc322f d33682 268bd2 b58900 2aa198',
+  'Nord frost and aurora':'bf616a d08770 b48ead 8fbcbb ebcb8b',
+  'Tango medium shades':'75507b cc0000 c17d11 f57900 edd400',
+  'Traffic lights':'c1121c 379a5a ff8300 a4ca50 e2ce22',
+  'Pipe marking (ASME A13.1)':'5e4034 00539f c8102e ff7900 ffd100',
+  'Resistor code':'000000 964b00 008000 ffa500 ffffff',
+  'Fibre-optic TIA-598':'000000 8000ff ff0000 ffa500 ffffff',
+  'Tokyo Metro':'9c5e31 8f76d6 009bbf 00bb85 ff9500',
+  'MTR Hong Kong':'923011 007dc5 ed1d24 00ab4e bac429',
+  'Tube by opening':'003688 00782a b36305 0098d4 ffd300',
+  'Subway bullets':'0039a6 996633 00933c 00add0 fccc0a',
+  'Old masters\' pigments':'120a8f 1c8abe bd8200 3fb1b6 74d023',
+  'Heraldic tinctures':'8c004b aa00aa 009600 fa9632 ffdc0a',
+  'Salubra 1959 keyboard':'6c2b3b d15c32 a4aa35 de8da0 f4bd48',
+  'Fiesta original glazes':'13294b 27654a d2042d daac49 f2efde',
+  'Memphis Milano':'8338ec 3a86ff ff4b8b ff9f1c ffe14d',
+  'Pantone years 2007-2023':'0f4c81 595ca1 b565a7 88b04b f5df4d',
+  'Crayola 8-box':'000000 af593e ed0a3f 01a368 fbe870',
+  'Highlighters':'c500f9 f84ae0 ff7c79 ffa00f f5f501',
+  'Brick to mint':'cb4154 3eb489 ff9300 ffaa00 fcd804',
+  'Olive to lilac':'808000 5c8bd4 549bad 49a996 c8a2c8',
+  'Olympic rings':'000000 0081c8 ee334e 00a651 fcb131',
+  'Tibetan prayer flags':'0000ff 008000 ff0000 ffff00 ffffff',
+  'Pokemon types':'5c483b 883688 ff6996 ee99ac f8d030',
+  'Tetris Guideline':'00008b ff0000 ff00ff ffa500 ffff00',
+  'LEGO classic (LDraw)':'5f3109 b40000 d3359d a5ca18 fac80a',
+  'Snooker potting order':'000000 a52a2a 008000 ff0000 ffff00',
+  'Pool balls 1 to 8':'000000 800080 008000 ff0000 ffff00',
+  'Mood ring':'0000ff 008000 ff0000 ffbf00 ffc0cb',
+  'USDA tomato ripeness':'a61c1e c74034 d97b58 e3a857 c9c17f',
+  'Beer SRM':'261716 8d4c32 bf813a d5bc26 f8f753'
+}).map(([n,s])=>[n,s.split(' ').map(x=>'#'+x)])));
+// How the menu lists the palettes: every palette in exactly one group (build.py checks).
+const paletteGroups=[
+  ['Nature and animals',['Bamboo','Coast','Golden pheasant','Gouldian finch','Green-and-black poison dart frog','Harbor','Iris','Iris II','Kingfisher','Lagoon','Lagoon II','Lavender','Mandrill','Meadow','Meadowlight','Mesa','Ocean','Paddy','Peacock','Peacock II','Phoenix','Pine','Rainbow lorikeet','Reef','Riviera','Sakura','Scarlet macaw','Seaglass','Seahorse']],
+  ['Sky and weather',['Accretion','Afterglow','Alpenglow','Andromeda','Arctic','Aurora borealis','Borealis','Comet','Corona','Daybreak','Dusk','European EAQI','Glacier','Ice','Koppen climates','Midnight','Moonlight','Nebula','NEXRAD radar','Regolith','Saffir-Simpson hurricane','Solstice','Stardust','Supercell sky','Tempest','Twilight rose','US AQI','Warming stripes','Weather map temperatures']],
+  ['Science and materials',['Anodised titanium','Brass','Charcoal','Copper','Deep time','Ember','Ember II','Flame test','Gems by hardness','Graphite','Indigo','Jade','Lapis','Mahogany','Mineral','Nacre','Neon sign','Oak','Opal','Silver','Spectrum','Spectrum II','Stainless heat tint','Ultramarine','Ultraviolet','Universal indicator','Volcanic','Walnut']],
+  ['Art, design and culture',['Azulejo','Bauhaus','Beacon','Brick to mint','Brocade','Calico','Ceramic','Crayola 8-box','Fiesta original glazes','Filigree','Heraldic tinctures','Highlighters','Impasto','Incense','Ink on paper','Lamplight','Loom','Lullaby','Memphis Milano','Old masters\' pigments','Olive to lilac','Olympic rings','Pantone years 2007-2023','Pastel','Porcelain','Rosewater','Salubra 1959 keyboard','Terracotta','Tibetan prayer flags','Wash','Zellige']],
+  ['Scientific color maps',['Batlow','BRG (blue, red, green)','Buda','Cividis','CMR map','Cool (cyan to magenta)','Gist earth','Hawaii','Helix','Inferno','Magma','Plasma','Purple to amber','Seismic','Terrain to sky','Thermal','Turbo','Viridis','Yellow-green-blue','Yellow-orange-red']],
+  ['Chart palettes',['ColorBrewer Set1','IBM Carbon categorical','Tableau 10 (tab10)','Tol bright','Tol muted']],
+  ['Retro computers',['Apple II lo-res','Classic Mac 16','Colodore C64','CPC off-primaries','Intellivision STIC','PICO-8','VIC-20 VIC chip','Windows 16 dark then bright','ZX Spectrum']],
+  ['Editor and terminal themes',['Nord frost and aurora','Solarized accents','Tango medium shades','Tokyo Night','VS Code Dark+ tokens']],
+  ['Standards and transit',['Fibre-optic TIA-598','MTR Hong Kong','Pipe marking (ASME A13.1)','Resistor code','Subway bullets','Tokyo Metro','Traffic lights','Tube by opening']],
+  ['Games and toys',['Arcade','LEGO classic (LDraw)','Mood ring','Neon','Pokemon types','Pool balls 1 to 8','Snooker potting order','Tetris Guideline']],
+  ['Food and drink',['Beer SRM','Sorbet','USDA tomato ripeness']]
+];
 const newestDesigns=[
   design('buddha','Buddhabrot','Fractal','Nebula',480112,5,[
     range('depth','Orbit depth',600,150,2400,'',50),range('exposure','Exposure',55,0,100,'%'),
@@ -419,4 +533,278 @@ const newestDesigns=[
   choice('tint','Colors',0,['Pastel','Every color','Palette']),range('shift','Hue shift',0,-180,180,'°'),
   range('x','Origin across',33,0,100,'%'),range('y','Origin down',33,0,100,'%'),
   choice('detail','Detail',2,['Coarse','Medium','Fine']),toggle('reverse','Reverse hue order',false)])
+];
+
+// The designs added in December 2026, from WPTK's fork of the studio (github.com/WPTK/backdrop_maker). The New filter shows them.
+const addedDesigns=[
+  design('magnet','Field Lines','Abstract','Ember',13013,6,[
+    range('poles','Poles',5,2,7),range('lines','Lines per pole',34,12,64,'',2),
+    range('glow','Glow',60,0,100,'%',5),toggle('filings','Iron filings',false)]),
+  design('caustics','Pool Light','Abstract','Glacier',4813,5,[
+    range('depth','Water depth',100,40,180,'%'),range('waves','Wave count',14,5,24),
+    range('size','Ripple size',100,60,180,'%'),range('glow','Brightness',100,40,170,'%')]),
+  design('flowribbons','Combed Silk','Abstract','Glacier',412907,4,[
+    range('spacing','Line spacing',8,5,16),range('scale','Turbulence scale',100,40,220,'%',5),
+    range('vortices','Vortices',3,0,5),range('weight','Line weight',100,60,170,'%',5)]),
+  design('lanterns','Sky Lanterns','Landscape','Alpenglow',8812,8,[
+    range('count','Lanterns',230,40,420,'',10),range('spread','Lantern size',100,50,170,'%',5),
+    range('glow','Glow',100,0,200,'%',10),toggle('reflect','Lake reflections'),
+    toggle('embers','Rising embers')]),
+  design('midcentury','Atomic Age','Pattern','Lagoon',5521,8,[
+    range('spacing','Spacing',100,60,170,'',5),
+    choice('mix','Shapes',0,['Mixed','Boomerangs','Starbursts','Atoms','Amoebas']),
+    toggle('outline','Outlined shapes',false),toggle('dashes','Dash marks')]),
+  design('woodgrain','Plank Wood','Pattern','Terracotta',2531,6,[
+    range('planks','Plank count',5,3,9),range('knots','Knots',3,0,8),
+    range('tight','Grain tightness',100,50,220,'%'),range('tones','Plank tone variation',60,0,100,'%')]),
+  design('agate','Agate Slice','Nature','Terracotta',482915,4,[
+    range('bands','Band count',44,16,72),range('warp','Wobble',100,0,220,'%',5),
+    toggle('hollow','Crystal hollow'),toggle('crack','Fracture')]),
+  design('asanoha','Asanoha','Pattern','Indigo',530811,5,[
+    range('size','Cell size',104,56,200,'',4),range('line','Line weight',1.4,.5,3,'',.1),
+    range('cloth','Cloth texture',50,0,100,'%'),range('shift','Color shift',40,0,100,'%'),
+    toggle('fill','Shaded facets')]),
+  design('birch','Birch Grove','Landscape','Solstice',317204,6,[
+    range('trunks','Trunk density',100,40,200,'%',5),range('leaves','Leaves',100,0,150,'%',5),
+    range('mist','Mist',55,0,100,'%',5),range('beams','Sunbeams',3,0,8),
+    choice('season','Leaf color',0,['Autumn','Bright','Cool'])]),
+  design('bridgefog','Bridge in Fog','Landscape','Alpenglow',30517,6,[
+    range('fog','Fog density',50,0,75,'%'),choice('time','Time of day',0,['Dusk','Dawn']),
+    range('pos','Bridge position',50,0,100,'%'),range('sun','Sun height',50,0,100,'%'),
+    toggle('lights','Lights')]),
+  design('burningship','Burning Ship','Fractal','Ember',273906,5,[
+    choice('region','Region',0,['Fleet','Armada','Hull']),range('depth','Detail depth',150,80,400,'',10),
+    range('rim','Rim highlight',60,0,100,'%')]),
+  design('chladni','Chladni Plate','Abstract','Stardust',283716,6,[
+    choice('plate','Plate',0,['Square','Round']),range('modes','Vibration modes',2,1,3),
+    range('detail','Pattern detail',7,3,12),range('line','Line width',2.6,.8,6,'',.1),
+    range('sand','Sand grain',60,0,100,'%')]),
+  design('clifford','Strange Silk','Fractal','Stardust',361094,6,[
+    choice('family','Map',0,['Clifford','de Jong']),range('detail','Detail',6,3,16,'M'),
+    range('glow','Glow',90,60,200,'%',5),range('fill','Frame fill',70,0,100,'%'),
+    choice('fold','Mirror',0,['None','Left-right','Four-way'])]),
+  design('cracks','Crackle Glaze','Pattern','Ember',3180,5,[
+    range('size','Plate size',130,60,300),range('wobble','Irregularity',65,0,100,'%'),
+    range('relief','Plate relief',60,0,100,'%'),range('hair','Fine hairlines',60,0,100,'%'),
+    range('crack','Crack width',3,1,8,'',.5)]),
+  design('deepfield','Deep Field','Space','Midnight',660214,4,[
+    range('count','Galaxies',520,120,1000,'',10),range('spiral','Spiral share',55,0,100,'%'),
+    toggle('spikes','Diffraction spikes'),toggle('arc','Lensed arc')]),
+  design('domaincolor','Eddies','Abstract','Glacier',2872,5,[
+    range('zeros','Dark knots',3,2,7),range('poles','Bright knots',2,0,4),
+    range('zoom','Zoom',100,50,200,'%',5),range('twist','Spiral flow',60,0,100,'%'),toggle('rings','Rings'),
+    toggle('lines','Fine contour lines')]),
+  design('ford','Ford Circles','Geometric','Moonlight',3301,8,[
+    range('zoom','Window width',45,15,300,'%'),
+    choice('focus','Centered on',0,['Seeded fraction','One half','One third','Golden ratio']),
+    toggle('mirror','Reflection'),toggle('arcs','Farey arcs')]),
+  design('frost','Hoarfrost','Fractal','Glacier',50517,7,[
+    range('growth','Growth',21000,6000,34000,'',1000),
+    choice('seeds','Crystals',2,['One','Three','Six','Along the bottom']),
+    range('thick','Branch thickness',65,20,105,'%',5),range('glow','Glow',100,0,200,'%',10)]),
+  design('harmonics','Spherical Harmonics','Abstract','Opal',318842,4,[
+    range('order','Harmonic order',5,2,9),range('terms','Terms mixed',3,1,3),
+    range('bands','Color bands',3,1,6),range('tilt','Tilt',40,0,85,'°'),
+    range('glow','Halo glow',60,0,100,'%')]),
+  design('hyperbolic','Poincare Lace','Geometric','Stardust',4217,4,[
+    choice('tiling','Tiling',0,['By seed','7 around 3','5 around 4','4 around 5','3 around 7','8 around 3','6 around 4']),
+    range('edge','Edge weight',100,0,260,'%',5),range('glow','Rim glow',100,0,100,'%',5),
+    toggle('checker','Two-tone checker',false),range('turn','Turn',0,-30,30,'°',5)]),
+  design('kelp','Kelp Forest','Nature','Seaglass',6027,6,[
+    range('density','Kelp density',100,30,170,'%'),range('rays','Sunbeams',100,0,200,'%'),
+    range('clarity','Water clarity',70,0,100,'%'),range('sway','Current',60,-100,100,'%'),
+    toggle('fish','Fish school')]),
+  design('knotwork','Celtic Knotwork','Pattern','Copper',613042,5,[
+    range('size','Grid size',150,100,220,'',10),range('walls','Wall density',22,5,40,'%'),
+    range('width','Ribbon width',22,16,30),toggle('color','Color each strand')]),
+  design('kumiko','Kumiko Screen','Pattern','Terracotta',318274,6,[
+    choice('lattice','Lattice',0,['Hemp leaf','Square cross','Hexagon star']),
+    range('size','Cell size',190,110,280,'',10),range('glow','Paper glow',60,0,100,'%'),
+    range('wood','Wood tone',55,0,100,'%'),toggle('rails','Cross rails')]),
+  design('lewitt','Wall Drawing','Pattern','Alpenglow',91207,10,[
+    range('cols','Columns',4,2,5),range('rows','Rows',3,2,4),range('gap','Line spacing',11,6,24),
+    range('ink','Pencil strength',85,40,100,'%',5),toggle('arcs','Arcs and waves')]),
+  design('lorenz','Strange Ribbons','Fractal','Stardust',6130,5,[
+    choice('system','Attractor',0,['Lorenz','Aizawa','Thomas']),range('angle','Rotation',30,-60,60,'°'),
+    range('tilt','Tilt',-20,-70,70,'°'),range('trails','Trail density',8,3,16),toggle('glow','Soft glow')]),
+  design('maurer','Maurer Bloom','Geometric','Stardust',530871,3,[
+    range('layers','Layers',4,1,5),range('petals','Petal count',3,3,9),
+    range('opacity','Thread opacity',100,30,200,'%',5),range('spread','Bloom size',100,50,140,'%',5)]),
+  design('meteors','Meteor Shower','Space','Stardust',8206,6,[
+    range('count','Meteors',34,12,70),choice('radiant','Radiant',1,['Left','Center','Right']),
+    range('length','Trail length',100,50,200,'%',5),toggle('milky','Milky Way'),toggle('cabin','Cabin light')]),
+  design('miura','Miura Fold','Geometric','Glacier',902163,5,[
+    range('cell','Cell size',140,56,200,'',4),range('fold','Fold angle',38,12,62,'°'),
+    range('warp','Sheet wave',60,0,150,'%',5),range('light','Light direction',225,0,330,'°',5)]),
+  design('molnar','Perturbed Squares','Geometric','Brass',71263,7,[
+    range('cols','Nests across',7,4,14),range('rings','Rings per nest',10,4,14),
+    range('wobble','Wobble and gaps',50,0,100,'%'),range('line','Line weight',2,1.5,4,'',.25),
+    range('tilt','Nest tilt',16,0,90,'°')]),
+  design('mudcloth','Mud Cloth','Pattern','Ember',5230,8,[
+    range('band','Band height',100,65,150,'%'),
+    choice('mix','Symbol mix',0,['All symbols','Zigzags and ladders','Dots and crosses','Diamonds and triangles']),
+    range('wear','Worn paint',30,0,100,'%'),range('wobble','Hand wobble',50,0,150,'%')]),
+  design('newton','Newton Glass','Fractal','Alpenglow',417203,6,[
+    range('degree','Color basins',4,3,6),range('zoom','Zoom',100,50,300,'%',5),
+    range('seam','Seam darkness',75,0,100,'%'),range('rings','Glass rings',50,0,100,'%'),
+    range('twist','Twist',0,0,100,'%')]),
+  design('octagonal','Star Tiling','Geometric','Alpenglow',8801,3,[
+    choice('order','Symmetry',0,['Eightfold','Twelvefold','Fourteenfold']),
+    range('size','Tile size',66,36,140,'',2),toggle('bevel','Bevelled tiles'),
+    choice('color','Color by',0,['Tile shape','Direction']),range('seam','Seam width',1.2,0,4,'',.2)]),
+  design('pebbles','River Stones','Pattern','Alpenglow',10110,6,[
+    range('size','Largest stone',90,30,150,'',5),range('small','Smallest stone',6,3,16),
+    range('gap','Gap',3,1,10),
+    choice('fill','Stone faces',0,['Mixed','Plain','Shaded','Rings','Stripes','Dots'])]),
+  design('pendulum','Phase Portrait','Abstract','Glacier',3047,4,[
+    choice('system','System',0,['Pendulum','Twin well']),range('lines','Line count',44,14,80),
+    range('ripple','Ripple',55,0,100,'%'),range('glow','Glow',70,0,100,'%'),
+    toggle('sep','Highlight separatrix')]),
+  design('quasicrystal','Quasicrystal','Pattern','Iris',4181,6,[
+    choice('fold','Fold',1,['5','7','9','11']),range('wave','Wavelength',165,70,240),
+    range('bands','Band count',3,1,6),range('drift','Drift',20,0,100,'%'),range('glow','Glow',50,0,100,'%')]),
+  design('rainwindow','Rain on Glass','Nature','Ember',11042,6,[
+    range('rain','Raindrops',700,100,1400,'',50),range('fog','Fog',50,0,100,'%',5),
+    range('trails','Trails',40,0,80,'',2),range('lights','City lights',300,100,450,'',25)]),
+  design('regatta','Regatta','Landscape','Alpenglow',603218,6,[
+    range('boats','Boats',9,3,18),range('sun','Sun height',65,15,260,'',5),
+    range('roughness','Sea roughness',50,0,100,'%',5),toggle('headland','Far headland')]),
+  design('ringworld','Ringed Giant','Space','Stardust',418207,8,[
+    range('size','Planet size',100,55,130,'%'),range('tilt','Ring tilt',-9,-12,12,'°'),
+    range('open','Ring opening',24,14,42,'%'),range('turb','Band turbulence',70,0,100,'%'),
+    toggle('storm','Great storm'),toggle('moon','Moon')]),
+  design('ripples','Pond Ripples','Nature','Glacier',4417,6,[
+    range('ripples','Raindrops',4,2,8),range('wave','Wavelength',100,50,170,'%'),
+    range('shine','Surface shine',50,0,100,'%'),range('reach','Ring reach',100,40,220,'%')]),
+  design('riso','Risograph','Pattern','Bauhaus',771034,3,[
+    range('dots','Dot size',16,8,36),range('inks','Ink layers',3,2,3),
+    range('misreg','Misregistration',5,0,14),range('speckle','Paper speckle',100,0,200,'%',10)]),
+  design('rivers','River Delta','Landscape','Glacier',5832,5,[
+    range('branches','Tributaries',45,0,100,'%'),range('relief','Valley size',100,50,170,'%'),
+    range('width','River width',100,50,220,'%'),range('flow','Flow direction',90,0,355,'°',5),
+    toggle('relief_shade','Land shading')]),
+  design('saguaro','Saguaro Dusk','Landscape','Alpenglow',472913,8,[
+    range('cacti','Cactus count',10,2,14),range('sun','Sun height',10,0,100,'%'),
+    range('haze','Dust haze',50,0,100,'%'),range('stars','Stars',100,0,100,'%'),
+    toggle('moon','Crescent moon')]),
+  design('sashiko','Sashiko','Pattern','Indigo',905127,8,[
+    choice('motif','Stitch pattern',1,['Diagonal grid','Nested diamonds','Interlocking circles','Crosses']),
+    range('stitch','Stitch size',100,60,170,'%'),range('wear','Fabric wear',55,0,100,'%')]),
+  design('schotter','Gravel Grid','Pattern','Alpenglow',271828,5,[
+    range('cell','Square size',112,60,220,'',4),range('disorder','Disorder',100,30,170,'%',5),
+    choice('direction','Disorder grows',0,['Downward','Upward','Out from center','Into center']),
+    choice('style','Squares',1,['Outlined','Solid','Mixed']),range('weight','Line weight',2.8,1,6,'',.2)]),
+  design('seigaiha','Seigaiha','Pattern','Indigo',417305,6,[
+    range('size','Wave size',92,50,160),range('rings','Rings per wave',4,2,7),
+    range('gold','Gold accent rings',7,0,30,'%'),toggle('wash','Color wash')]),
+  design('shippo','Seven Treasures','Pattern','Alpenglow',3318,4,[
+    range('size','Circle size',150,70,280),choice('fill','Fill',0,['Enamel','Petals','Outline only']),
+    range('spread','Color spread',55,0,100,'%'),range('line','Line width',2.4,.8,6,'',.2),
+    toggle('studs','Studs at the crossings')]),
+  design('stainedglass','Stained Glass','Pattern','Ember',4417,4,[
+    range('size','Pane size',150,80,300,'',5),range('lead','Lead thickness',5,1,14,'',.5),
+    range('glow','Backlight',70,0,100,'%'),range('range','Color range',55,0,100,'%'),
+    toggle('bubbles','Glass bubbles')]),
+  design('stalks','Pickover Stalks','Fractal','Glacier',284617,4,[
+    choice('trap','Trap shape',2,['Cross stalks','Circle rings','Both']),
+    choice('julia','Julia shape',0,['Dragon','Branches','Lobes','Chambers','Rabbit','Spires']),
+    range('softness','Trap softness',100,40,250,'%',5),range('zoom','Zoom',100,60,200,'%',5),
+    range('tilt','Rotation',0,-90,90,'°')]),
+  design('standardmap','Chaos Sea','Fractal','Stardust',58303,5,[
+    range('kick','Kick strength',125,60,170,'%',5),range('orbits','Orbit count',1500,900,2400,'',100),
+    range('zoom','Island size',100,70,150,'%',5),range('mist','Chaotic mist',35,0,100,'%'),
+    choice('color','Color by',0,['Orbit','Momentum'])]),
+  design('supershape','Supershell','Geometric','Alpenglow',9215,4,[
+    range('lobes','Lobes',6,3,12),range('layers','Layers',40,12,70),range('twist','Twist',45,-120,120,'°'),
+    range('drift','Drift',100,0,200,'%'),range('fill','Glow fill',100,0,300,'%')]),
+  design('tidepool','Tide Pool','Nature','Lagoon',31207,8,[
+    range('life','Sea life',60,0,100,'%',5),range('caustic','Caustic light',65,0,100,'%',5),
+    range('clarity','Water clarity',60,0,100,'%',5),range('pool','Pool size',100,65,110,'%',5),
+    toggle('weed','Seaweed')]),
+  design('turing','Turing Labyrinth','Pattern','Glacier',30211,6,[
+    choice('pattern','Pattern type',0,['Labyrinth','Spots','Worms']),
+    range('fineness','Fineness',300,220,340,'',10),range('seeds','Starting seeds',85,40,160,'',5),
+    range('relief','Relief shading',100,0,250,'%',5)]),
+  design('volcano','Night Volcano','Landscape','Ember',8123,5,[
+    range('fury','Eruption',100,30,160,'%',5),range('rivers','Lava rivers',6,1,12),
+    range('wind','Wind',35,-100,100,'%',5),toggle('stars','Show stars')]),
+  design('wallgroup','Damask','Pattern','Brass',2000,10,[
+    choice('group','Symmetry',1,['Square','Triangular','Hexagonal','Brick']),
+    range('cell','Tile size',380,200,520,'',10),range('bands','Color bands',4,3,7),
+    range('detail','Motif detail',40,10,100,'%',5),range('line','Line weight',40,5,100,'%',5),
+    range('angle','Rotation',0,-90,90,'°',5)]),
+  design('wheat','Wheat Field','Landscape','Terracotta',2209,6,[
+    range('wind','Wind strength',80,0,160,'%'),range('sun','Sun height',30,0,100,'%'),
+    range('density','Stalk density',60,0,100,'%'),toggle('flowers','Wildflowers',false)]),
+  design('snowvillage','Snow Village','Landscape','Beacon',905417,10,[
+    range('cottages','Cottages',9,4,14),range('snow','Snowfall',55,0,100,'%'),
+    range('aurora','Aurora',60,0,100,'%'),range('glow','Window glow',60,10,100,'%'),
+    toggle('lamp','Lamp and fence')]),
+  design('hilbert','Hilbert Ribbon','Fractal','Ember',774316,5,[
+    range('order','Fold order',3,2,5),choice('curve','Curve',0,['Hilbert','Moore','Peano']),
+    range('width','Ribbon width',72,30,90,'%'),range('bands','Color cycles',1,.5,3,'',.5),
+    range('shading','Tube shading',65,0,100,'%')]),
+  design('bifurcation','Forking Fan','Fractal','Alpenglow',4417,6,[
+    choice('map','Map',0,['Logistic','Gauss','Ricker']),range('zoom','Zoom into chaos',60,0,100,'%'),
+    choice('flip','Orientation',0,['Across','Down']),toggle('mirror','Mirror about the center',false),
+    range('glow','Glow',50,0,100,'%')]),
+  design('collatz','Collatz Kelp','Nature','Glacier',772405,6,[
+    range('bundles','Bundles',6,3,12),range('strands','Strands per bundle',2600,600,8000,'',100),
+    range('lean','Lean',60,0,100,'%'),range('curl','Curl',9,6,13,'°'),range('height','Height',80,40,110,'%')]),
+  design('curlsmoke','Ink Plumes','Abstract','Moonlight',90211,5,[
+    range('sources','Ink sources',3,1,6),range('scale','Swirl size',260,140,480,'',10),
+    range('length','Trail length',320,120,520,'',10),range('soft','Softness',3,1,8),
+    range('glow','Glow',50,0,100,'%')]),
+  design('gosper','Flowsnake','Fractal','Glacier',90210,5,[
+    range('order','Detail',4,3,5),range('width','Ribbon width',14,6,28),range('layers','Echo layers',3,1,3),
+    range('zoom','Zoom',122,75,200,'%'),range('turn','Turn',0,-30,30,'°')]),
+  design('growth','Maze Folds','Nature','Ember',6312,6,[
+    range('size','Fold size',100,40,200,'%'),choice('kind','Pattern',0,['Brain maze','Worms']),
+    range('relief','Relief',35,0,100,'%'),range('tints','Tint drift',60,0,100,'%')]),
+  design('harmonograph','Harmonograph','Geometric','Ember',514229,5,[
+    range('figures','Figures',5,1,5),range('damping','Damping',100,40,250,'%',10),
+    range('detune','Detune (twist)',100,0,250,'%',10),range('weight','Line weight',100,50,220,'%',10),
+    toggle('glow','Ink bleed')]),
+  design('kente','Kente Strips','Pattern','Solstice',3306,5,[
+    range('width','Strip width',160,100,240,'',10),
+    choice('motifs','Motif mix',0,['Mixed','Stripes and checks','Zigzags','Mostly gold']),
+    range('contrast','Color strength',44,30,100,'%'),toggle('thread','Thread texture')]),
+  design('lyapunov','Lyapunov Lace','Fractal','Alpenglow',640129,6,[
+    choice('seq','Sequence',0,['Seeded','AB','AABAB','ABBAB','BBAAB','BBBBBBAAAAAA','ABABB']),
+    range('zoom','Zoom',100,100,220,'%',5),range('relief','Relief lighting',100,0,200,'%',5),
+    range('chaos','Chaos glow',20,0,100,'%')]),
+  design('nouveau','Whiplash Garden','Pattern','Mineral',272615,6,[
+    range('stems','Stems',8,4,12),range('sway','Sway',55,0,100,'%'),
+    choice('leaves','Leaf style',0,['Lily','Ivy','Plain']),toggle('gold','Gold lines'),toggle('buds','Buds')]),
+  design('riley','Riley Current','Pattern','Graphite',5531,4,[
+    range('period','Stripe period',28,14,60),range('wave','Wave height',95,10,200,'',5),
+    range('bulge','Bulge',70,0,150,'',5),range('contrast','Stripe contrast',75,30,140,'%',5),
+    toggle('gradient','Shifting color rows')]),
+  design('sandpile','Sandpile Mandala','Fractal','Stardust',7100,6,[
+    range('grains','Grains (thousands)',100,30,130,'',5),range('size','Medallion size',100,60,115,'%',5),
+    range('soft','Edge softness',70,0,100,'%',5),range('rot','Rotation',0,0,45,'°'),
+    choice('tones','Tones',0,['Four tones','High contrast','Inverted']),toggle('sides','Side medallions')]),
+  design('sierpinski','Arrowhead Lace','Fractal','Stardust',887766,5,[
+    choice('layout','Layout',0,['Tiled lace','Single triangle','Trefoil']),range('order','Detail',5,3,7),
+    range('size','Scale',300,150,420,'',10),range('glow','Glow',70,0,100,'%',5),toggle('tint','Tile tint')]),
+  design('torusknot','Knot Ribbons','Geometric','Glacier',905137,4,[
+    choice('knot','Knot',0,['Trefoil','Three-four','Three-five','Five-pointed','Four-five']),
+    range('tube','Tube thickness',100,60,150,'%'),range('tilt','Tilt',0,-15,15,'°'),
+    range('turn','Rotation',0,-90,90,'°'),range('size','Size',100,70,120,'%'),
+    toggle('shadow','Ground shadow')]),
+  design('mondrian','De Stijl','Geometric','Alpenglow',613502,5,[
+    range('depth','Subdivision depth',4,2,6),range('color','Color blocks',60,0,100,'%'),
+    range('line','Line thickness',16,6,36),range('texture','Paint texture',55,0,100,'%'),
+    toggle('frame','Frame',false)]),
+  design('physarum','Slime Trails','Nature','Ember',2291,4,[
+    range('agents','Agents (thousands)',40,8,50,'',2),range('reach','Sensor reach',8,3,18),
+    range('fade','Trail persistence',90,80,97,'%'),range('glow','Glow',55,0,100,'%')]),
+  design('sunflower','Golden Angle','Nature','Alpenglow',3141,3,[
+    range('seeds','Bead count',3000,900,6000,'',100),range('bead','Bead size',100,70,125,'%'),
+    range('arms','Spiral arms',55,0,100,'%',5),range('twist','Swirl (angle drift)',0,-6,6,'',.5),
+    range('offset','Off-center',70,0,100,'%',5)]),
+  design('tenprint','Slash Maze','Pattern','Stardust',1971,3,[
+    range('cell','Cell size',52,28,120,'',2),range('weight','Stroke weight',30,8,55,'%'),
+    range('patch','Patchiness',55,0,100,'%'),range('tone','Color range',50,0,100,'%'),
+    range('gaps','Gaps',6,0,40,'%')])
 ];

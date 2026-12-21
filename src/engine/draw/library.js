@@ -138,7 +138,7 @@
     });
     // light: an additive map of warm pools over a dim ambient, multiplied into the scene
     const Lc=rgb(blend(q[3],q[4],.5)),lm=max(...Lc),lc=hex(Lc.map(x=>mix(255,x/lm*255,.35+.65*wm))),R0=(240+420*wm)*(.65+.35*sz)*(1+.12*max(0,5-lights.length));
-    const M=new OffscreenCanvas(canvas.width,canvas.height),mx=M.getContext('2d',{willReadFrequently:true}),am=hex(rgb(lc).map(x=>x*(.27+.035*max(0,4-lights.length))));
+    const M=offscreen(canvas.width,canvas.height),mx=M.getContext('2d',{willReadFrequently:true}),am=hex(rgb(lc).map(x=>x*(.27+.035*max(0,4-lights.length))));
     mx.setTransform(s,0,0,s,0,0);mx.fillStyle=stops(mx.createRadialGradient(W/2,H/2,0,W/2,H/2,1250),[am,hex(rgb(am).map(x=>x*.6))]);mx.fillRect(0,0,W,H);mx.globalCompositeOperation='lighter';
     for(const l of lights){
       const r=R0*(l.ty==2?1.2:1),y=l.ly+(l.ty==2?30*f:0),X=l.x2||l.x,box=()=>mx.rect(X-r,y-r,2*r,2*r);

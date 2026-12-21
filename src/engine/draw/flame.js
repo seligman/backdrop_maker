@@ -131,7 +131,7 @@
     let s1=0,s2=0;for(let i=0;i<G.length;i+=2){s1+=G[i];s2+=G[i]*G[i]}
     const tc=s2/(s1||1),ex=v.exposure/100,hi=rgb(p[4]);
     // glow: the cell grid, blurred, under the flame
-    const Gb=[0,0,0].reduce(a=>blur(a,a,gw,2,0,0,gw-1,gh-1),G),gl=new OffscreenCanvas(gw,gh),gi=gl.getContext('2d').createImageData(gw,gh),glow=v.glow?.9:.6;
+    const Gb=[0,0,0].reduce(a=>blur(a,a,gw,2,0,0,gw-1,gh-1),G),gl=offscreen(gw,gh),gi=gl.getContext('2d').createImageData(gw,gh),glow=v.glow?.9:.6;
     for(let i=0,j=0;i<gw*gh;i++,j+=4){
       const d=Gb[2*i];if(d<=0)continue;
       const col=rgbRamp[round(512*(.25+.6*hue(Gb[2*i+1]/d)))];
@@ -139,7 +139,7 @@
     }
     gl.getContext('2d').putImageData(gi,0,0);
     // the flame: log density with gamma (a soft toe keeps stray points dark), coloured by each point's history, hot cores toward p[4]
-    const fl=new OffscreenCanvas(w,h),img=fl.getContext('2d').createImageData(w,h),data=img.data,E=5.5,LQ=log(1+8*E),EX=E*ex*cz*cz/tc;
+    const fl=offscreen(w,h),img=fl.getContext('2d').createImageData(w,h),data=img.data,E=5.5,LQ=log(1+8*E),EX=E*ex*cz*cz/tc;
     // tone table on sqrt(density)
     const g1=1/v.gamma,NL=8192,Q=NL/sqrt((1+8*E)**2-1),HT=new Float32Array(NL+1),AL=new Uint8Array(NL+1),PR=new Uint8Array(771),c8=256*cr,D=new Uint32Array(data.buffer),[h0,h1,h2]=hi;
     for(let i=0;i<=NL;i++){const u=log(1+(i/Q)**2)/LQ,b=u<.1?(u/.1)**2*pow(.1,g1):pow(u,g1);HT[i]=.85*smooth(sat((b-.55)/.5));AL[i]=round(255*sat(1.05*b))}
@@ -157,7 +157,7 @@
     C.drawImage(fl,0,0,W,H);
     // soft glow: a blurred copy screened over the top (multiplied on light grounds)
     if(v.glow){
-      const b=new OffscreenCanvas(ceil(w/8),ceil(h/8)),bc=b.getContext('2d');bc.imageSmoothingQuality='high';bc.drawImage(fl,0,0,b.width,b.height);
+      const b=offscreen(ceil(w/8),ceil(h/8)),bc=b.getContext('2d');bc.imageSmoothingQuality='high';bc.drawImage(fl,0,0,b.width,b.height);
       C.globalCompositeOperation=rgb(p[0]).reduce((a,b)=>a+b)<430?'screen':'multiply';C.globalAlpha=.7;C.drawImage(b,0,0,W,H);C.globalAlpha=1;C.globalCompositeOperation='source-over';
     }
   }

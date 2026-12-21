@@ -18,7 +18,7 @@
       C.restore();
     };
     const shafts=o=>{
-      const sp=new OffscreenCanvas(40,128),sc=sp.getContext('2d'),im=sc.createImageData(40,128),[cr,cg,cb]=rgb(q[4]),a=random(77);
+      const sp=offscreen(40,128),sc=sp.getContext('2d'),im=sc.createImageData(40,128),[cr,cg,cb]=rgb(q[4]),a=random(77);
       for(let y=0,k=0;y<128;y++)for(let x=0;x<40;x++,k+=4){
         const u=(x+.5)/20-1,f=(y+.5)/128;
         im.data[k]=cr;im.data[k+1]=cg;im.data[k+2]=cb;im.data[k+3]=255*(1-u**4)**2*smooth(sat(f*5))*(1-f)**1.4;

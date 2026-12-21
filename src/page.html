@@ -33,7 +33,12 @@
   <section id="galleryPage" aria-labelledby="galleryHeading">
     <div class="gallery-head">
       <div><h1 id="galleryHeading">Wallpaper studio</h1>
-      <p id="subtitle">85 designs to customize and export.</p></div>
+      <p id="subtitle">85 designs to customize and export.</p>
+      <div class="row" id="savedTools" hidden>
+        <button class="action" id="exportSaved">Export saved</button>
+        <button class="action" id="importSaved">Import</button>
+        <input type="file" id="importFile" hidden>
+      </div></div>
       <div class="look row" id="galleryLook">
           <label class="switch" title="Soften the design for use behind text">
             <span>Subdued</span><input id="gallerySubdued" type="checkbox" role="switch"><i aria-hidden="true"></i>
@@ -83,6 +88,7 @@
           <span aria-hidden="true">×</span>
           <input type="text" id="customH" autocomplete="off" inputmode="numeric" aria-label="Height in pixels" title="Height in pixels, 160 to 8192">
         </div>
+        <button class="action" id="setButton" title="Export several sizes at once"><i></i></button>
         <button class="primary action" id="export"><i data-icon="download"></i><span>Export PNG</span></button>
       </div>
     </div>
@@ -91,7 +97,7 @@
         <div class="frame" id="previewFrame">
           <div id="artwork">
             <canvas id="preview" width="960" height="540" aria-label="Live wallpaper preview"></canvas>
-            <div id="cropMark" hidden aria-hidden="true"></div>
+            <div id="cropMark" hidden tabindex="0" role="group" aria-label="Part of the picture to export. Drag or use the arrow keys to move it; Home centres it."></div>
             <div id="sample" hidden tabindex="0" role="group" aria-label="Sample text. Drag or use the arrow keys to move.">
               <strong>Sample heading</strong>
               <p>Drag this text to check readability across your design. Only the background will appear in the PNG.</p>
@@ -113,6 +119,7 @@
         </div>
         <div class="toolstrip">
           <button class="action" id="randomize" title="Randomize the design, palette, and seed (R)"><i data-icon="dice"></i><span>Randomize</span></button>
+          <div class="keep row"><button id="keepPalette" aria-pressed="false" title="Randomize keeps the colours">Keep palette</button><button id="keepSettings" aria-pressed="false" title="Randomize keeps the settings">Keep settings</button></div>
           <div id="seedBlock" class="seed">
             <label for="seed">Seed</label>
             <input type="text" id="seed" autocomplete="off" inputmode="numeric" maxlength="10" aria-label="Design seed" title="Enter a seed, then press Enter">
@@ -167,8 +174,10 @@
         <div class="palette-area">
           <div class="palette-heading">
             <span>Palette</span>
+            <button class="quiet" id="savePalette" type="button" hidden>Save palette</button>
             <button id="paletteButton" aria-expanded="false" aria-controls="paletteMenu"><span></span><i data-icon="chevron"></i></button>
           </div>
+          <form id="paletteForm" class="palette-form" hidden><input type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Name this palette"><button class="action" type="submit">Save</button><button class="icon-button" type="button" title="Cancel"><i data-icon="close"></i></button></form>
           <div id="paletteMenu" hidden></div>
           <div id="swatches"></div>
         </div>
@@ -176,13 +185,34 @@
         <div id="finish"></div>
       </aside>
     </div>
+    <div id="dock">
+      <button id="dockSize" type="button" title="Change the size"></button>
+      <button class="action" id="dockSave"></button>
+      <button class="primary action" id="dockExport"></button>
+    </div>
   </section>
 </main>
 <dialog id="lightbox" aria-label="Expanded wallpaper preview">
   <div id="fullImage"></div>
   <button class="icon-button" id="collapse" title="Close preview (Esc)" aria-label="Close preview"><i data-icon="close"></i></button>
+  <button id="fullCrop" type="button" hidden>Show whole picture</button>
 </dialog>
-<div id="message" role="status" aria-live="polite" hidden></div>
+<dialog id="sheet" aria-label="Save the picture">
+  <div id="sheetPics"></div>
+  <p id="sheetHint"></p>
+  <p id="sheetNote"></p>
+  <div class="row sheet-actions">
+    <button class="action" id="sheetShare" hidden><span>Share</span></button>
+    <button class="primary action" id="sheetDownload"><i data-icon="download"></i><span>Download</span></button>
+    <button class="icon-button border" id="sheetClose" title="Close"><i data-icon="close"></i></button>
+  </div>
+</dialog>
+<dialog id="sizeSet" aria-labelledby="setTitle">
+  <div class="set-head"><h2 id="setTitle">Export a set</h2><button class="icon-button" id="setClose" title="Close"><i data-icon="close"></i></button></div>
+  <div id="setList"></div>
+  <div class="row set-foot"><span id="setCount"></span><button class="primary action" id="exportSet"><i data-icon="download"></i><span>Export set</span></button></div>
+</dialog>
+<div id="message" role="status" aria-live="polite"><span></span></div>
 <noscript>This wallpaper editor needs JavaScript. All images are generated on your device.</noscript>
 <!-- The Backdrop kit (the kit project's dist/backdrop.js without the studio's engine, which is the one below), from vendor/backdrop-kit.js,
      which the kit's own build.py writes. It draws the page background preview. Without it the studio still works, as a

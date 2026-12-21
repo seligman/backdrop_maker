@@ -371,6 +371,6 @@
       }
       for(let j=0;j<rw*rh;j++){const m=1/cnt[j];px[4*j]=acc[3*j]*m;px[4*j+1]=acc[3*j+1]*m;px[4*j+2]=acc[3*j+2]*m;px[4*j+3]=255}
     }
-    const off=new OffscreenCanvas(rw,rh);off.getContext('2d').putImageData(img,0,0);
+    const off=offscreen(rw,rh);off.getContext('2d').putImageData(img,0,0);
     C.imageSmoothingEnabled=true;C.imageSmoothingQuality='high';C.drawImage(off,0,0,W,H);
   }

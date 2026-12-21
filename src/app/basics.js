@@ -26,12 +26,24 @@ const setPressed=(el,on)=>el.setAttribute('aria-pressed',String(on));
 const label=(el,t)=>{el.title=t;el.setAttribute('aria-label',t)};
 const clone=x=>JSON.parse(JSON.stringify(x)),key=JSON.stringify;
 const load=(name,def)=>{try{const a=JSON.parse(localStorage.getItem('backdrop.1.'+name));return a??def}catch{return def}};
-const store=(name,v)=>{try{localStorage.setItem('backdrop.1.'+name,JSON.stringify(v));return true}catch{return false}};
-let toastTimer;
+const store=(name,v)=>{try{localStorage.setItem('backdrop.1.'+name,JSON.stringify(v));return true}catch{warnStore();return false}};
+let toastTimer,stuck='',storeWarned=false,dismissFrom=null;
 function say(message){
-  const el=$('#message');clearTimeout(toastTimer);el.hidden=false;el.textContent=message;
-  toastTimer=setTimeout(()=>{el.hidden=true},2900);
+  const el=$('#message'),text=$('#message span');clearTimeout(toastTimer);el.classList.add('show');text.textContent=message;
+  toastTimer=setTimeout(()=>{el.classList.toggle('show',!!stuck);text.textContent=stuck},2900);
 }
+// A failed write means nothing here outlives the page: say so, once per page load, until dismissed by its button or by an
+// Esc that would otherwise go Back or do nothing. A dialog, the open palette menu, a text box and a drop-down list keep
+// their own Esc. Clicks go through the message to what is under it; only the button takes them.
+const dismissButton=document.createElement('button');dismissButton.type='button';dismissButton.textContent='Dismiss';
+function warnStore(){if(storeWarned)return;storeWarned=true;stuck='This device is not storing changes: saved designs and edits end when the page closes.';$('#message').append(dismissButton);say(stuck)}
+function dismiss(){
+  if(!stuck)return;const had=document.activeElement===dismissButton;
+  stuck='';clearTimeout(toastTimer);$('#message').classList.remove('show');$('#message span').textContent='';dismissButton.remove();
+  if(had&&dismissFrom?.isConnected)dismissFrom.focus({preventScroll:true});
+}
+dismissButton.onclick=dismiss;dismissButton.onfocus=e=>{dismissFrom=e.relatedTarget};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&stuck&&!e.defaultPrevented&&!document.querySelector('dialog[open]')&&$('#paletteMenu').hidden&&!e.target.matches?.('input:not([type=checkbox],[type=range],[type=color]),select,textarea')){dismiss();e.stopImmediatePropagation()}});
 function theme(light){
   document.documentElement.classList.toggle('light',light);
   const button=$('#theme');button.innerHTML=icon(light?'moon':'sun');label(button,light?'Use dark theme':'Use light theme');

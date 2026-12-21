@@ -1,5 +1,5 @@
-// PNG sizes. The engine draws a 16:9 picture, so any other shape is the centred part of the
-// 16:9 picture that covers it, as the kit does for a page; the preview marks that part.
+// PNG sizes. The engine draws a 16:9 picture, so any other shape is the part of the 16:9 picture that
+// covers it, centred unless the frame on the preview is moved; the preview marks that part.
 const SIZES=[
   ['Desktop',[[1366,768,'HD laptop'],[1440,900,'Laptop, 16:10'],[1920,1080,'Full HD'],[1920,1200,'WUXGA, 16:10'],[2560,1440,'QHD'],
     [2560,1600,'WQXGA, 16:10'],[2560,1664,'MacBook Air 13″'],[2880,1864,'MacBook Air 15″'],[3024,1964,'MacBook Pro 14″'],
@@ -47,12 +47,12 @@ function measureDisplay(){
 // One measured value serves the label, the crop mark, the preview and the export, so they can't disagree.
 let display=measureDisplay();
 const displaySize=()=>[...display];
-function chosenSize(){
-  const v=resolution.value;
+function sizeOf(v){
   if(v==='display')return displaySize();
   if(v==='custom')return [...custom];
   const m=/^(\d+)x(\d+)$/.exec(v);return m?[+m[1],+m[2]]:[1920,1080];
 }
+function chosenSize(){return sizeOf(resolution.value)}
 // The 16:9 picture that covers w × h, its width a multiple of 16 so its height is whole.
 function coverOf(w,h){const cw=Math.ceil(Math.max(w,h*16/9)/16)*16;return {w:cw,h:cw*9/16}}
 // Up to PREVIEW_MAX the preview is the export's own picture, so Export reuses it. Past that the export
@@ -62,8 +62,9 @@ const previewWidth=()=>{
   const shown=Math.ceil(Math.max(...display)/16)*16;
   return Math.min(PREVIEW_MAX,Math.max(1920,shown));
 };
-// Where w × h sits in its cover, in cover pixels, whole pixels so nothing is resampled.
-function cropIn(w,h){const c=coverOf(w,h);return {c,x:Math.floor((c.w-w)/2),y:Math.floor((c.h-h)/2)}}
+// Where w × h sits in its cover, in cover pixels, whole pixels so nothing is resampled. The part sits where the frame
+// was left, centred by default; an axis with no travel is always centred.
+function cropIn(w,h,at=active?.crop){const c=coverOf(w,h),mx=w/c.w<=.99,my=h/c.h<=.99,fx=mx&&at?at.x:.5,fy=my&&at?at.y:.5;return {c,x:Math.floor((c.w-w)*fx),y:Math.floor((c.h-h)*fy),fx,fy,mx,my}}
 // Whether this browser can draw a canvas this big (Safari on iPhone and iPad stops at 16.7 million pixels).
 const fitCache=new Map();
 function canvasFits(w,h){
@@ -102,18 +103,56 @@ function refreshDisplay(){
   // Past PREVIEW_MAX the preview is as sharp as the screen: a move to a sharper screen redraws it.
   if(active&&!$('#editPage').hidden&&(changed&&resolution.value==='display'||!pageOn()&&previewWidth()>previewAt))requestPreview();
 }
+function placeMark(){
+  const [w,h]=chosenSize(),{c,x,y,mx,my}=cropIn(w,h),mark=$('#cropMark');
+  // A crop under 1% each way (1366 × 768 in its 1376 × 774 cover) is not worth marking.
+  mark.hidden=!mx&&!my;
+  Object.assign(mark.style,{left:x/c.w*100+'%',top:y/c.h*100+'%',width:w/c.w*100+'%',height:h/c.h*100+'%',touchAction:mx&&my?'none':mx?'pan-y':'pan-x'});
+}
 function showSize(){
   const [w,h]=chosenSize(),isCustom=resolution.value==='custom';
   sizeText.textContent=isCustom?'Custom':sizeName(w,h);
+  $('#dockSize').textContent=sizeName(w,h);
   $('#sizeIcon').innerHTML=icon(h>w||PHONES.has(w+'x'+h)?'phone':'monitor');
   customBox.hidden=!isCustom;
   if(isCustom){customW.value=custom[0];customH.value=custom[1]}
-  const {c,x,y}=cropIn(w,h),mark=$('#cropMark');
-  // A crop under 1% each way (1366 × 768 in its 1376 × 774 cover) is not worth marking.
-  mark.hidden=w/c.w>.99&&h/c.h>.99;
-  Object.assign(mark.style,{left:x/c.w*100+'%',top:y/c.h*100+'%',width:w/c.w*100+'%',height:h/c.h*100+'%'});
+  placeMark();
   label(resolution,'PNG size: '+(isCustom?'custom, ':'')+sizeName(w,h));
 }
+const cropMark=$('#cropMark');let dragCrop=null,lastTap=null;
+// The frame's spot is the session's; a saved variation showing it keeps it too.
+const keepCrop=()=>{const i=savedIndex(active.state);if(i>=0){saved[i].crop={...active.crop};store('saved',saved)}};
+cropMark.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||!active)return;
+  e.preventDefault();cropMark.setPointerCapture(e.pointerId);
+  const [w,h]=chosenSize(),{c,fx,fy,mx,my}=cropIn(w,h),r=art.getBoundingClientRect();
+  dragCrop={id:e.pointerId,x:e.clientX,y:e.clientY,fx,fy,mx,my,tx:r.width*(c.w-w)/c.w,ty:r.height*(c.h-h)/c.h,moved:false};
+};
+cropMark.onpointermove=e=>{
+  const d=dragCrop;if(d?.id!==e.pointerId)return;
+  const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<=6)return;d.moved=true;
+  const clamp=v=>Math.min(1,Math.max(0,v));
+  if(d.mx)active.crop.x=clamp(d.fx+dx/d.tx);if(d.my)active.crop.y=clamp(d.fy+dy/d.ty);
+  placeMark();
+};
+cropMark.onpointerup=e=>{
+  const d=dragCrop;if(d?.id!==e.pointerId||d.moved)return;
+  if(lastTap&&e.timeStamp-lastTap.t<300&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap=null;active.crop={x:.5,y:.5};placeMark();keepCrop()}
+  else lastTap={t:e.timeStamp,x:e.clientX,y:e.clientY};
+};
+cropMark.onlostpointercapture=()=>{if(dragCrop?.moved)keepCrop();dragCrop=null};
+// From the keyboard: the arrows move the frame along the axes it can move on (Shift for bigger steps), Home centres it.
+// A saved variation keeps the spot when the key comes up, so a held key doesn't rewrite the saved list at each repeat.
+cropMark.onkeydown=e=>{
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!active||!dir&&e.key!=='Home'||e.altKey||e.ctrlKey||e.metaKey)return;
+  e.preventDefault();
+  const [w,h]=chosenSize(),{mx,my}=cropIn(w,h),amount=e.shiftKey ? .2 : .05,move=(v,d)=>Math.min(1,Math.max(0,+(v+d*amount).toFixed(4)));
+  if(!dir)active.crop={x:.5,y:.5};
+  else{if(mx)active.crop.x=move(active.crop.x,dir[0]);if(my)active.crop.y=move(active.crop.y,dir[1])}
+  placeMark();rememberSoon();
+};
+cropMark.onkeyup=e=>{if(active&&/^(Arrow(Left|Right|Up|Down)|Home)$/.test(e.key))keepCrop()};
 fillSizes();
 {
   const stored=load('size',null),old=load('width',null);
@@ -155,45 +194,125 @@ for(const [input,i] of [[customW,0],[customH,1]]){
   };
   input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.onchange()}};
 }
+const coarse=matchMedia('(pointer:coarse)'),sheet=$('#sheet');let sheetFiles=[],sheetUrls=[],sheetFrom=null;
+function download({blob,name}){const url=URL.createObjectURL(blob),a=document.createElement('a');a.download=name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+// shortcut: a pause between downloads, as Chromium can drop anchor downloads started together; upgrade to a zip only if a set grows past a handful.
+async function downloadAll(files){for(const [i,f] of files.entries()){if(i)await new Promise(r=>setTimeout(r,250));download(f)}}
+// A phone keeps a picture from a long press on it (Save to Photos); a download there lands in Files.
+function deliver(files,message){
+  if(!coarse.matches){downloadAll(files);say(message);return}
+  for(const u of sheetUrls)URL.revokeObjectURL(u);
+  sheetFiles=files;sheetUrls=files.map(f=>URL.createObjectURL(f.blob));
+  $('#sheetPics').replaceChildren(...files.map((f,i)=>{const fig=document.createElement('figure');fig.innerHTML='<img alt=""><figcaption></figcaption>';fig.firstChild.src=sheetUrls[i];fig.lastChild.textContent=sizeName(f.w,f.h);return fig}));
+  $('#sheetHint').textContent=files.length>1?'Touch and hold a picture, then Save to Photos':'Touch and hold the picture, then Save to Photos';
+  $('#sheetNote').textContent=message;
+  const shared=files.map(f=>new File([f.blob],f.name,{type:'image/png'})),share=$('#sheetShare');
+  share.hidden=!navigator.canShare?.({files:shared});
+  share.onclick=()=>navigator.share({files:shared}).catch(e=>{if(e.name!=='AbortError')$('#sheetNote').textContent='Sharing failed. Use Download instead.'});
+  if(!sheet.open)sheet.showModal();
+}
+$('#sheetDownload').onclick=()=>downloadAll(sheetFiles);
+$('#sheetClose').onclick=()=>sheet.close();
+// The button that started the export was disabled while it ran, so focus has nowhere to go back to (it is on the page, or
+// in WebKit still in the closed sheet): give it back to that button, if it is shown.
+sheet.onclose=()=>{
+  for(const u of sheetUrls)URL.revokeObjectURL(u);sheetUrls=[];sheetFiles=[];$('#sheetPics').replaceChildren();
+  const to=sheetFrom?.getClientRects().length?sheetFrom:$('#export'),at=document.activeElement;
+  if(!at||at===document.body||sheet.contains(at))to.focus({preventScroll:true});
+};
+function exporting(on){const b=$('#export');b.disabled=on;b.innerHTML=on?'<i class="spinner"></i><span>Rendering</span>':icon('download')+'<span>Export PNG</span>';$('#setButton').disabled=on}
 // Cut the PNG out of the 16:9 picture: whole pixels from a full-size picture, scaled from a smaller one.
-function cropTo(source,w,h){
-  const {c,x,y}=cropIn(w,h),f=source.width/c.w;
+function cropTo(source,w,h,at){
+  const {c,x,y,fx,fy}=cropIn(w,h,at),f=source.width/c.w;
   if(f===1&&x===0&&y===0&&source.height===h&&source.width===w)return source;
   const out=document.createElement('canvas');out.width=w;out.height=h;
   const g=out.getContext('2d',{alpha:false});
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   if(f===1)g.drawImage(source,x,y,w,h,0,0,w,h);
-  else g.drawImage(source,(c.w-w)/2*f,(c.h-h)/2*f,w*f,h*f,0,0,w,h);
+  else g.drawImage(source,(c.w-w)*fx*f,(c.h-h)*fy*f,w*f,h*f,0,0,w,h);
   return out;
 }
+// The PNG for w × h from a snapshot: its own cover picture (the preview's when that is it already), cropped where the frame was.
+async function pngOf(w,h,snapshot,at){
+  const cover=coverOf(w,h),id=imageKey(snapshot)+':'+cover.w;
+  let source=preview,drawn=cover.w,bitmap=null;
+  if(lastFull!==id){
+    if(cover.w<=PREVIEW_MAX){
+      if(startPending)startPending();
+      if(readyPaint)await readyPaint;
+    }
+    if(lastFull!==id){
+      drawn=drawableWidth(cover.w);
+      bitmap=await (snapshot.id==='allcolors'?liveRender:pngRender)(snapshot,drawn);source=bitmap;   // the preview's worker holds All The Colors' grid
+    }
+  }
+  let target;
+  // A picture that needs no crop gets a canvas of its own (put() closes the bitmap); a cropped one goes straight
+  // from the bitmap into the target. Either way the bitmap is closed, also when the crop fails.
+  try{
+    target=cropTo(source,w,h,at);
+    if(bitmap&&target===bitmap){target=canvasOf(drawn);put(target,bitmap);bitmap=null}
+  }finally{bitmap?.close?.()}
+  const mine=target!==preview;
+  let blob;
+  try{blob=await new Promise((resolve,reject)=>target.toBlob(b=>b?resolve(b):reject(new Error('PNG encoding failed')),'image/png'))}
+  finally{if(mine)target.width=target.height=0}
+  const name=byId[snapshot.id].name.toLowerCase().replace(/ /g,'-');
+  const suffix=snapshot.subdued?(snapshot.darkText?'-subdued-dark-text':'-subdued-light-text'):'';
+  return {blob,name:name+'-'+snapshot.seed+suffix+'-'+w+'x'+h+'.png',w,h,drawn,cw:cover.w};
+}
 $('#export').onclick=async()=>{
+  sheetFrom=document.activeElement===$('#dockExport')?$('#dockExport'):$('#export');
   refreshDisplay();
   if(pageOn()){exportPage();return}
-  const [w,h]=chosenSize(),cover=coverOf(w,h),snapshot=clone(active.state),id=imageKey(snapshot)+':'+cover.w;
+  // Snapshot at click time, even if the user continues to edit while PNG encoding runs.
+  const [w,h]=chosenSize(),snapshot=clone(active.state),at={...active.crop};
   if(!canvasFits(w,h)){say('That size is more than this browser can draw. Choose a smaller one.');return}
-  const btn=$('#export');btn.disabled=true;btn.innerHTML='<i class="spinner"></i><span>Rendering</span>';
+  exporting(true);
   try{
-    // Snapshot at click time, even if the user continues to edit while PNG encoding runs.
-    let source=preview,drawn=cover.w;
-    if(lastFull!==id){
-      if(cover.w<=PREVIEW_MAX){
-        if(startPending)startPending();
-        if(readyPaint)await readyPaint;
-      }
-      if(lastFull!==id){
-        drawn=drawableWidth(cover.w);
-        const image=await (snapshot.id==='allcolors'?liveRender:pngRender)(snapshot,drawn);source=canvasOf(drawn);put(source,image);   // the preview's worker holds All The Colors' grid
-      }
-    }
-    const target=cropTo(source,w,h);
-    const blob=await new Promise((resolve,reject)=>target.toBlob(b=>b?resolve(b):reject(new Error('PNG encoding failed')),'image/png'));
-    const url=URL.createObjectURL(blob),a=document.createElement('a');
-    const name=byId[snapshot.id].name.toLowerCase().replace(/ /g,'-');
-    const suffix=snapshot.subdued?(snapshot.darkText?'-subdued-dark-text':'-subdued-light-text'):'';
-    a.download=name+'-'+snapshot.seed+suffix+'-'+w+'x'+h+'.png';
-    a.href=url;document.body.append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-    say('PNG ready · '+sizeName(w,h)+(drawn<cover.w?' · drawn at '+Math.round(drawn/cover.w*100)+'% and scaled up, the most this browser can draw':''));
+    const png=await pngOf(w,h,snapshot,at);
+    deliver([png],'PNG ready · '+sizeName(w,h)+(png.drawn<png.cw?' · drawn at '+Math.round(png.drawn/png.cw*100)+'% and scaled up, the most this browser can draw':''));
   }catch(e){console.error(e);say('PNG export failed. Please try again.')}
-  finally{btn.disabled=false;btn.innerHTML=icon('download')+'<span>Export PNG</span>'}
+  finally{exporting(false)}
 };
+icons.layers='<path d="m12 3.5 8.5 4.75L12 13 3.5 8.25 12 3.5Z"/><path d="m3.5 12.25 8.5 4.75 8.5-4.75M3.5 16.25 12 21l8.5-4.75"/>';
+$('#setButton i').innerHTML=icon('layers');
+const setBox=$('#sizeSet');
+// The ticked sizes, as #resolution's values, in the list's order; anything else stored is dropped.
+let setSizes=(a=>Array.isArray(a)?['display',...SIZES.flatMap(([,list])=>list.map(([w,h])=>w+'x'+h)),'custom'].filter(v=>a.includes(v)):[])(load('sizeSet',null));
+function setCount(){const n=new Set(setSizes.map(v=>sizeOf(v).join('x'))).size;$('#setCount').textContent=n?n+(n>1?' sizes':' size'):'Tick the sizes to export';$('#exportSet').disabled=!n}
+function fillSet(){
+  const row=(value,text)=>{const l=document.createElement('label');l.className='set-row';l.innerHTML='<input type="checkbox"><span></span>';l.firstChild.value=value;l.firstChild.checked=setSizes.includes(value);l.lastChild.textContent=text;return l};
+  const head=text=>{const p=document.createElement('p');p.className='set-group';p.textContent=text;return p};
+  $('#setList').replaceChildren(row('display','This display · '+sizeName(...displaySize())),
+    ...SIZES.flatMap(([group,list])=>[head(group),...list.map(([w,h,t])=>row(w+'x'+h,sizeName(w,h)+' · '+t))]),head('Custom'),row('custom',sizeName(...custom)));
+  setCount();
+}
+$('#setList').onchange=()=>{setSizes=all('#setList input:checked').map(c=>c.value);store('sizeSet',setSizes);setCount()};
+$('#setButton').onclick=()=>{refreshDisplay();fillSet();setBox.showModal()};
+$('#setClose').onclick=()=>setBox.close();
+$('#exportSet').onclick=async()=>{
+  setBox.close();refreshDisplay();sheetFrom=$('#setButton');
+  if(pageOn()||!active)return;
+  const snapshot=clone(active.state),at={...active.crop},seen=new Set(),todo=[],skipped=[];
+  for(const v of setSizes){const [w,h]=sizeOf(v),k=w+'x'+h;if(seen.has(k))continue;seen.add(k);(canvasFits(w,h)?todo:skipped).push([w,h])}
+  const skip=skipped.length?'Skipped '+skipped.map(s=>sizeName(...s)).join(', ')+', more than this browser can draw':'';
+  if(!todo.length){say(skip);return}
+  exporting(true);
+  try{
+    const files=[];for(const [w,h] of todo)files.push(await pngOf(w,h,snapshot,at));
+    deliver(files,(files.length>1?files.length+' PNGs ready':'PNG ready · '+sizeName(files[0].w,files[0].h))+(skip?' · '+skip:''));
+  }catch(e){console.error(e);say('PNG export failed. Please try again.')}
+  finally{exporting(false)}
+};
+const dock=$('#dock');
+// The dock copies Save and Export as they are, so the spinner, disabled state and Saved state have one source.
+const syncDock=()=>{const s=$('#save'),x=$('#export'),ds=$('#dockSave'),dx=$('#dockExport');ds.innerHTML=s.innerHTML;setPressed(ds,s.getAttribute('aria-pressed')==='true');dx.innerHTML=x.innerHTML;dx.disabled=x.disabled};
+new MutationObserver(syncDock).observe($('.edit-actions'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-pressed','disabled']});syncDock();
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>dock.classList.toggle('on',!e.isIntersecting)).observe($('.edit-actions'));
+$('#dockSave').onclick=()=>$('#save').click();
+$('#dockExport').onclick=()=>$('#export').click();
+$('#dockSize').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+// Keys typed in a sheet stay there (Esc still closes it); a new address closes them.
+sheet.onkeydown=setBox.onkeydown=e=>e.stopPropagation();
+window.addEventListener('hashchange',()=>{if(sheet.open)sheet.close();if(setBox.open)setBox.close()});

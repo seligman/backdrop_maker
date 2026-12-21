@@ -1,45 +1,93 @@
-// Gallery drafts and saved snapshots are independent. The latter survive a reload
-// if the browser allows local storage for this file.
+// Gallery drafts and saved snapshots are independent. Both survive a reload if the browser
+// allows local storage for this file; undo history does not, apart from Shuffle all's (until the next edit).
 function newSeed(previous){
   let n;do{n=100000+Math.floor(Math.random()*900000)}while(n===previous);return n;
 }
-function validSaved(s){
-  return s&&typeof s.uid==='string'&&/^[0-9a-z]+$/.test(s.uid)&&s.state&&Object.hasOwn(byId,s.state.id)&&
-  Number.isInteger(s.state.seed)&&Number.isFinite(s.state.brightness)&&Number.isFinite(s.state.grain)&&
-  Array.isArray(s.state.colors)&&s.state.colors.length===5&&s.state.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&
-  s.state.values&&byId[s.state.id].controls.every(c=>{const v=s.state.values[c.id];return c.type==='toggle'?typeof v==='boolean':Number.isFinite(v)&&v>=c.min&&v<=c.max&&(c.type!=='choice'||Number.isInteger(v))});
+const goodColors=a=>Array.isArray(a)&&a.length===5&&a.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c));
+function validState(st){
+  return st&&typeof st.id==='string'&&Object.hasOwn(byId,st.id)&&
+  Number.isInteger(st.seed)&&Number.isFinite(st.brightness)&&Number.isFinite(st.grain)&&goodColors(st.colors)&&
+  st.values&&byId[st.id].controls.every(c=>{const v=st.values[c.id];return c.type==='toggle'?typeof v==='boolean':Number.isFinite(v)&&v>=c.min&&v<=c.max&&(c.type!=='choice'||Number.isInteger(v))});
 }
+function validSaved(s){return s&&typeof s.uid==='string'&&/^[0-9a-z]+$/.test(s.uid)&&validState(s.state)}
 // A setting added to a design after it was saved takes its default, so the saved picture is kept.
 function withNewSettings(s){
   const v=s&&s.state&&s.state.values,d=s&&s.state&&Object.hasOwn(byId,s.state.id)&&byId[s.state.id];
   if(d&&v&&typeof v==='object')for(const c of d.controls)if(!Object.hasOwn(v,c.id))v[c.id]=c.init;
   return s;
 }
-let saved=load('saved',[]);saved=Array.isArray(saved)?saved.map(withNewSettings).filter(validSaved):[];
-for(const {state} of saved){
-  if(!Number.isFinite(state.intensity))state.intensity=100;
-  state.subdued=state.subdued===true;state.darkText=state.darkText===true;
+const whole=(x,lo,hi)=>typeof x==='number'&&Number.isFinite(x)?Math.min(hi,Math.max(lo,Math.round(x))):null;
+const cropOf=c=>{const f=v=>Number.isFinite(v)?Math.min(1,Math.max(0,v)):.5;return {x:f(c?.x),y:f(c?.y)}};
+// A stored record (validState has passed it) made anew from the fields a state has, in its order. Fields added since it
+// was written take their defaults; anything else in it is dropped.
+const tidy=s=>{const st=s.state,d=byId[st.id];return {uid:s.uid,state:{id:d.id,seed:whole(st.seed,0,4294967295),colors:st.colors.map(c=>c.toLowerCase()),
+  values:Object.fromEntries(d.controls.map(c=>[c.id,st.values[c.id]])),brightness:whole(st.brightness,5,140),intensity:whole(st.intensity,0,100)??100,
+  grain:whole(st.grain,0,100),subdued:st.subdued===true,darkText:st.darkText===true},crop:cropOf(s.crop)}};
+// A setting held to its range and its step, or null if it makes no sense.
+function settingOf(c,x){
+  if(c.type==='toggle')return typeof x==='boolean'?x:null;
+  if(typeof x!=='number'||!Number.isFinite(x))return null;
+  const step=c.step>0?c.step:1,n=Math.min(c.max,Math.max(c.min,x));
+  return Math.min(c.max,+(c.min+Math.round((n-c.min)/step)*step).toFixed(6));
 }
+// A state from the settings in o (a link's, an imported record's): only the fields a state has, each held to what makes
+// sense; anything else keeps st's (by default the design's own).
+function stateFrom(d,o,st=defaultState(d)){
+  const v=o.values&&typeof o.values==='object'?o.values:{};
+  if(Number.isInteger(o.seed)&&o.seed>=0&&o.seed<=4294967295)st.seed=o.seed;
+  if(goodColors(o.colors))st.colors=o.colors.map(c=>c.toLowerCase());
+  for(const c of d.controls){const x=settingOf(c,Object.hasOwn(v,c.id)?v[c.id]:undefined);if(x!==null)st.values[c.id]=x}
+  const b=whole(o.brightness,5,140),i=whole(o.intensity,0,100),g=whole(o.grain,0,100);
+  if(b!==null)st.brightness=b;
+  if(i!==null)st.intensity=i;
+  if(g!==null)st.grain=g;
+  if(typeof o.subdued==='boolean')st.subdued=o.subdued;
+  if(typeof o.darkText==='boolean')st.darkText=o.darkText;
+  return st;
+}
+let saved=load('saved',[]);saved=Array.isArray(saved)?saved.map(withNewSettings).filter(validSaved).map(tidy):[];
 const savedIndex=state=>saved.findIndex(x=>imageKey(state)===imageKey(x.state));
+const MAX_SAVED=1000,newUid=()=>Date.now().toString(36)+newSeed().toString(36);
 function updateCount(){
   $('#savedCount').textContent=saved.length;$('#savedCount').hidden=!saved.length;
 }
-function bookmark(state){
+function bookmark(state,crop){
   const i=savedIndex(state);
-  if(i<0)saved.unshift({uid:Date.now().toString(36)+newSeed().toString(36),state:clone(state)});
+  if(i<0&&saved.length>=MAX_SAVED){say(MAX_SAVED+' saved designs is the most this page keeps. Remove one to save this.');return}
+  if(i<0)saved.unshift({uid:newUid(),state:clone(state),crop:cropOf(crop)});
   else saved.splice(i,1);
   const ok=store('saved',saved);
   say(i<0?(ok?'Design saved in this browser':'Saved for this session only'):(ok?'Removed from saved designs':'Removed for this session'));
   updateCount();
 }
-const newSession=state=>({state:clone(state),past:[],future:[]});
+const newSession=(state,crop)=>({state:clone(state),past:[],future:[],crop:cropOf(crop)});
 // Use one foreground selection throughout the gallery. Saved items always
 // reopen exactly as bookmarked, including those from earlier versions.
 const lookOf=st=>({subdued:st.subdued===true,darkText:st.darkText===true});
 const galleryOptions=lookOf(load('look',{}));
 const drafts=Object.fromEntries(designs.map(d=>[d.id,newSession({...defaultState(d),...galleryOptions})]));
 let active=null,showingSaved=false,filter='All designs',savedFilter='All designs',compact=load('compact',false)===true;
-let beforeShuffle,scrollPositions={gallery:0,saved:0},lastTile='';
+let scrollPositions={gallery:0,saved:0},lastTile='';
+// A draft is kept when it differs from its design's start; the finish (subdued, text colour) is the gallery's own preference, kept under 'look', so it doesn't count.
+const untouched=(s,look=lookOf(s.state))=>key(s.state)===key({...defaultState(byId[s.state.id]),...look})&&s.crop.x===.5&&s.crop.y===.5;
+const draftList=()=>Object.values(drafts).filter(s=>!untouched(s)).map(({state,crop})=>({state,crop}));
+{const a=load('drafts',[]);if(Array.isArray(a))for(const s of a.map(withNewSettings))if(s&&validState(s.state)&&Object.hasOwn(drafts,s.state.id)){const t=tidy(s);drafts[t.state.id]=newSession({...t.state,...galleryOptions},t.crop)}}
+// Shuffle all's undo, {id: state as it was}, is kept under 'beforeShuffle' too, so it outlasts a reload until the next edit.
+let beforeShuffle=(o=>{
+  const a=o&&typeof o==='object'?Object.entries(o).filter(([id,st])=>Object.hasOwn(drafts,id)&&st?.id===id&&validState(withNewSettings({state:st}).state)):[];
+  return a.length?Object.fromEntries(a.map(([id,st])=>[id,{...tidy({state:st}).state,...galleryOptions}])):null;
+})(load('beforeShuffle',null));
+const unshuffled=()=>{if(beforeShuffle){beforeShuffle=null;store('beforeShuffle',null)}};
+let rememberTimer=0,keptDrafts=key(draftList());
+function remember(){clearTimeout(rememberTimer);rememberTimer=0;const list=draftList(),text=key(list);if(text!==keptDrafts&&store('drafts',list))keptDrafts=text;linkHash()}
+const rememberSoon=()=>{clearTimeout(rememberTimer);rememberTimer=setTimeout(remember,500)};
+// A reload's address is the one from before it began, up to 500 ms behind the screen, so the open draft (look and crop
+// too) also goes to this tab's sessionStorage on the way out, for the first route after the reload (route.js). The old copy
+// is removed first, so a write that fails leaves none to bring back an older draft.
+const keepOpen=()=>{try{sessionStorage.removeItem('backdrop.1.open');sessionStorage.setItem('backdrop.1.open',key(active&&!showingSaved&&drafts[active.state.id]===active?{state:active.state,crop:active.crop}:null))}catch{}};
+const flush=()=>{if(rememberTimer)remember();keepOpen()};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+for(const t of ['pointerup','lostpointercapture'])$('#cropMark').addEventListener(t,rememberSoon);
 const narrowGallery=matchMedia('(max-width:980px)');
 function placeSwitch(){
   const group=$('#galleryLook');
@@ -73,7 +121,7 @@ function useLook(st){
   if(look.subdued===galleryOptions.subdued&&look.darkText===galleryOptions.darkText)return;
   Object.assign(galleryOptions,look);store('look',look);
   for(const session of Object.values(drafts))Object.assign(session.state,look);
-  if(beforeShuffle)for(const snapshot of Object.values(beforeShuffle))Object.assign(snapshot,look);
+  if(beforeShuffle)for(const snapshot of Object.values(beforeShuffle))Object.assign(snapshot,look);rememberSoon();
 }
 function changeGalleryLook(){
   useLook({subdued:$('#gallerySubdued').checked,darkText:$('#galleryInk').value==='dark'});
@@ -126,6 +174,7 @@ function fillGallery(){
   layout();
   nearView?.disconnect();
   $('#galleryLook').hidden=$('#shuffleArea').hidden=showingSaved;
+  $('#savedTools').hidden=!showingSaved;$('#exportSaved').disabled=!saved.length;
   syncLook('gallery',galleryOptions);
   $('#categorySelect').value=filterValue();
   $('#unshuffle').hidden=!beforeShuffle;
@@ -133,6 +182,7 @@ function fillGallery(){
   cards.replaceChildren();
   const list=showingSaved?saved.map(entry=>({route:'saved/'+entry.uid,state:entry.state})):
     designs.map(d=>({route:'design/'+d.id,state:drafts[d.id].state}));
+  const savedKeys=new Set(saved.map(x=>imageKey(x.state)));
   all('.filter').forEach(b=>setPressed(b,filterValue()===b.textContent));
   const visible=list.filter(x=>fits(x.state));
   $('#empty').hidden=visible.length>0;
@@ -151,9 +201,17 @@ function fillGallery(){
     tile.innerHTML='<span class="picture"></span><span class="caption"><strong>'+name+'</strong>'+dots(state.colors)+'</span>';
     tile.onclick=()=>{lastTile=route};
     const b=document.createElement('button');b.className='icon-button mark-save';b.innerHTML=icon('bookmark');
-    const sync=()=>{const on=savedIndex(state)!==-1;setPressed(b,on);label(b,on?'Remove '+name+' from saved designs':'Save '+name)};
-    sync();
-    b.onclick=()=>{bookmark(state);if(showingSaved)fillGallery();else sync()};
+    const sync=on=>{setPressed(b,on);label(b,on?'Remove '+name+' from saved designs':'Save '+name)};
+    sync(savedKeys.has(imageKey(state)));
+    b.onclick=()=>{
+      bookmark(state,showingSaved?undefined:drafts[state.id].crop);
+      if(!showingSaved){sync(savedIndex(state)!==-1);return}
+      // The cards are rebuilt: put focus on the card that took this one's place, the last, or the empty state's button.
+      const at=[...cards.children].indexOf(card);
+      fillGallery();
+      const marks=all('#cards .mark-save');
+      (marks[Math.min(at,marks.length-1)]??$('#browse')).focus();
+    };
     card.append(tile,b);cards.append(card);scheduleTile(tile.firstChild,state);
   }
 }
@@ -166,9 +224,42 @@ $('#shuffle').onclick=()=>{
     if(d.id==='solid')sess.state.values.tone=1+(sess.state.values.tone+Math.floor(Math.random()*4))%5;
     else sess.state.seed=newSeed(sess.state.seed);
   }
-  fillGallery();
+  store('beforeShuffle',beforeShuffle);fillGallery();rememberSoon();
 };
 $('#unshuffle').onclick=()=>{
   if(beforeShuffle)for(const [id,s] of Object.entries(beforeShuffle))drafts[id].state=s;
-  beforeShuffle=null;fillGallery();
+  unshuffled();fillGallery();rememberSoon();
+};
+// Saved: back up and move. A plain download; JSON is not a picture, so it skips the Save to Photos sheet.
+$('#exportSaved').onclick=()=>{
+  download({blob:new Blob([key(saved.map(({uid,state,crop})=>({uid,state,crop})))],{type:'application/json'}),name:'backdrop-saved.json'});
+  say('backdrop-saved.json ready · '+saved.length+' design'+(saved.length===1?'':'s'));
+};
+$('#importSaved').onclick=()=>$('#importFile').click();
+// A file's record is made anew, as a link is (stateFrom): it needs a design this page has, a seed and five colours, or it
+// is skipped. A uid not of the page's own form gets a new one.
+function fromFile(s){
+  const st=s&&typeof s==='object'?s.state:null;
+  if(!st||typeof st!=='object'||typeof st.id!=='string'||!Object.hasOwn(byId,st.id)||!Number.isInteger(st.seed)||st.seed<0||st.seed>4294967295||!goodColors(st.colors))return null;
+  return {uid:typeof s.uid==='string'&&/^[0-9a-z]{1,16}$/.test(s.uid)?s.uid:'',state:stateFrom(byId[st.id],st),crop:cropOf(s.crop)};
+}
+// One already here (its uid or its picture, also earlier in the file) is skipped, and so is any past MAX_SAVED in all.
+$('#importFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>1e6){e.target.value='';say('That file is over 1 MB, more than a saved-designs file holds. Nothing was changed.');return}
+  let list=null;try{list=JSON.parse(await file.text())}catch{}finally{e.target.value=''}
+  const good=Array.isArray(list)?list.map(fromFile).filter(Boolean):[];
+  if(!good.length){say('That is not a Backdrop saved-designs file. Nothing was changed.');return}
+  const uids=new Set(saved.map(x=>x.uid)),keys=new Set(saved.map(x=>imageKey(x.state)));
+  let added=0,over=0;
+  for(const s of good){
+    const k=imageKey(s.state);if(uids.has(s.uid)||keys.has(k))continue;
+    if(saved.length>=MAX_SAVED){over++;continue}
+    while(!s.uid||uids.has(s.uid))s.uid=newUid();
+    uids.add(s.uid);keys.add(k);saved.push(s);added++;
+  }
+  const ok=!added||store('saved',saved),left=list.length-added-over;
+  if(added){updateCount();fillGallery()}
+  say((added?'Imported '+added+' saved design'+(added===1?'':'s')+(ok?'':' for this session only'):over?'Nothing imported':'Nothing new to import')+
+    (left?' · '+left+' skipped (already here or unreadable)':'')+(over?' · '+over+' left out: '+MAX_SAVED+' saved designs is the most this page keeps':''));
 };

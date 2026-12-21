@@ -38,7 +38,7 @@
     }
     // glow: strokes drawn into a small buffer, blurred in JS (a halo, and a quarter-size bloom), then added over the picture
     const gs=min(s,.5),M=100,gw=Math.ceil((W+2*M)*gs),gh=Math.ceil((H+2*M)*gs),qw=gw>>2,qh=gh>>2;
-    const B=new OffscreenCanvas(gw,gh),b=B.getContext('2d',{willReadFrequently:true});
+    const B=offscreen(gw,gh),b=B.getContext('2d',{willReadFrequently:true});
     b.fillStyle='#000';b.fillRect(0,0,gw,gh);b.setTransform(gs,0,0,gs,M*gs,M*gs);b.globalCompositeOperation='lighter';b.lineJoin='round';
     for(const [q,c,a,w,k] of strokes){b.globalAlpha=a*(k==1?.9:.55);b.lineCap=k>1?'round':'butt';b.strokeStyle=dark?c:'#'+(0xffffff^parseInt(c.slice(1),16)).toString(16).padStart(6,'0');b.lineWidth=w*2+2;b.stroke(q)}
     const d=b.getImageData(0,0,gw,gh).data,F1=new Float32Array(gw*gh*3),F2=new Float32Array(qw*qh*3);
@@ -55,7 +55,7 @@
       for(let n=0;n<3;n++){for(let y=0;y<h;y++)for(let c=0;c<3;c++)box(w,3,y*w*3+c);for(let x=0;x<w;x++)for(let c=0;c<3;c++)box(h,w*3,x*3+c)}
     }
     function lay(F,w,h,gain,f){
-      const cv=new OffscreenCanvas(w,h),cx=cv.getContext('2d'),img=cx.createImageData(w,h),o=img.data;
+      const cv=offscreen(w,h),cx=cv.getContext('2d'),img=cx.createImageData(w,h),o=img.data;
       for(let i=0;i<w*h;i++){for(let c=0;c<3;c++){let z=F[i*3+c]*gain;z=z<170?z:255-85*exp((170-z)/85);o[i*4+c]=dark?z:255-z}o[i*4+3]=255}
       cx.putImageData(img,0,0);C.drawImage(cv,-M,-M,w*f/gs,h*f/gs);
     }

@@ -1,8 +1,8 @@
 // A small, scale-aware softening pass suppresses distracting edges.
 // Clamp after all customization so even bright stars and reflections stay quiet.
-function subdue(canvas,darkText){
+function subdue(canvas,darkText,img){
   const w=canvas.width,h=canvas.height,C=canvas.getContext('2d');
-  const img=C.getImageData(0,0,w,h),src=img.data,r=Math.max(1,Math.round(h/300));
+  img=img||C.getImageData(0,0,w,h);const src=img.data,r=Math.max(1,Math.round(h/300));
   const weight=1/(r*2+1),tmp=new Uint8ClampedArray(src.length);
   const {min,max}=Math,row=w*4;
   // Separable box filter with nearest-edge extension.
@@ -12,7 +12,20 @@ function subdue(canvas,darkText){
     for(let u=-r;u<=r;u++){
       const i=k+max(0,u)*4;R+=src[i];G+=src[i+1];B+=src[i+2];
     }
-    for(let x=0,i=k;x<w;x++,i+=4){
+    // Interior columns need no edge clamping; the first and last r+1 do.
+    const lo=min(w,r),hi=max(lo,w-1-r);
+    let x=0,i=k;
+    for(;x<lo;x++,i+=4){
+      tmp[i]=weight*R;tmp[i+1]=weight*G;tmp[i+2]=weight*B;
+      const left=k,right=k+min(w-1,x+1+r)*4;
+      R+=src[right]-src[left];G+=src[right+1]-src[left+1];B+=src[right+2]-src[left+2];
+    }
+    for(;x<hi;x++,i+=4){
+      tmp[i]=weight*R;tmp[i+1]=weight*G;tmp[i+2]=weight*B;
+      const left=i-r*4,right=i+(1+r)*4;
+      R+=src[right]-src[left];G+=src[right+1]-src[left+1];B+=src[right+2]-src[left+2];
+    }
+    for(;x<w;x++,i+=4){
       tmp[i]=weight*R;tmp[i+1]=weight*G;tmp[i+2]=weight*B;
       const left=k+max(0,x-r)*4,right=k+min(w-1,x+1+r)*4;
       R+=src[right]-src[left];G+=src[right+1]-src[left+1];B+=src[right+2]-src[left+2];

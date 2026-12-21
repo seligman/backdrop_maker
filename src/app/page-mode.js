@@ -58,7 +58,7 @@ function syncPage(){
   const s=$('#pageStrength');s.value=pageOpts.strength;$('#pageStrengthOut').textContent=pageOpts.strength+(pageOpts.strength===50?' (as tuned)':'');
   s.style.setProperty('--fill',pageOpts.strength+'%');
   $('.palette-area').hidden=on&&pageOpts.own;
-  $('#sampleButton').hidden=on;if(on&&!sample.hidden)$('#sampleButton').click();
+  $('#setButton').hidden=on;$('#sampleButton').hidden=on;if(on&&!sample.hidden)$('#sampleButton').click();
   $('#editorInk').parentElement.hidden=on||$('#editorInk').parentElement.hidden;
   $('#settings').setAttribute('aria-label',on?'Page background settings':'Wallpaper settings');
   label($('#export'),on?'Export the background as drawn behind this page':'Export PNG');
@@ -86,16 +86,16 @@ function exportPage(){
   if(!canvasFits(W,H)){say('That size is more than this browser can draw. Choose a smaller one.');return}
   const host=$('#pagePreview'),hb=host.getBoundingClientRect(),mb=host.querySelector('.mock-main').getBoundingClientRect();
   const k=W/Math.max(1,hb.width),content={x:(mb.left-hb.left)*k,y:0,w:mb.width*k,h:H},cv=document.createElement('canvas');
+  const fail=e=>{console.error(e);say('PNG export failed. Please try again.')};
+  try{
   const res=kit.paint(cv,{design:p.design,palette:pal,seed:st.seed,strength:p.strength,width:W,height:H,dpr:1,content,
     values:p.values[p.design],colors:p.colors,grain:p.grain,brightness:p.brightness,subdued:p.subdued});
-  if(res.error){console.error(res.error);say('PNG export failed. Please try again.');return}
+  if(res.error){fail(res.error);return}
   if(p.strength>0)kit.guard(cv,{palette:pal,width:W,content,strength:p.strength,target:p.subdued?.95:null});
   cv.toBlob(b=>{
-    if(!b){say('PNG export failed. Please try again.');return}
-    const url=URL.createObjectURL(b),a=document.createElement('a');
-    a.download=byId[st.id].name.toLowerCase().replace(/ /g,'-')+'-'+st.seed+'-page-'+(pageOpts.dark?'dark':'light')+'-'+W+'x'+H+'.png';
-    a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    say('PNG ready · '+W+' × '+H+' · page background');
+    if(!b){fail('PNG encoding failed');return}
+    deliver([{blob:b,name:byId[st.id].name.toLowerCase().replace(/ /g,'-')+'-'+st.seed+'-page-'+(pageOpts.dark?'dark':'light')+'-'+W+'x'+H+'.png',w:W,h:H}],'PNG ready · '+W+' × '+H+' · page background');
   },'image/png');
+  }catch(e){fail(e)}
 }
 

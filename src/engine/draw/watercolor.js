@@ -1,7 +1,7 @@
   function watercolor(){
     const dark=rgb(p[0]).reduce((a,b)=>a+b)<430,G=rgb(p[0]),soft=v.bleed*.01,ng=v.layers,n=v.washes,gs=r=>(r()+r()+r()+r()-2)*1.73;
     // pigment densities add up, one pigment per channel (C: three, C2: the fourth); colour is Beer-Lambert per pixel
-    const cw=canvas.width,ch=canvas.height,N=cw*ch,C2=new OffscreenCanvas(cw,ch).getContext('2d',{alpha:false}),U=.0047;
+    const cw=canvas.width,ch=canvas.height,N=cw*ch,C2=offscreen(cw,ch).getContext('2d',{alpha:false}),U=.0047;
     C2.setTransform(s,0,0,s,0,0);C2.fillStyle='#000';C2.fillRect(0,0,W,H);rect('#000');
     const K=(dark?[p[4],p[3],p[2],p[3]]:[p[1],p[2],p[3],p[4]]).map(c=>{
       const k=rgb(c).map((x,i)=>-Math.log(min(1,max(.03,dark?(256-x)/(256-G[i]):(x+1)/(G[i]+1))))),l=max(.03,.3*k[0]+.59*k[1]+.11*k[2]);
@@ -94,7 +94,7 @@
     }
     C.globalCompositeOperation='source-over';
     const img=C.getImageData(0,0,cw,ch),D=img.data,D2=C2.getImageData(0,0,cw,ch).data,k=1/s;
-    const A=new Float32Array(N),B=new Float32Array(N),E=new Float32Array(N),rb=max(1,round(6*s));
+    const A=new Float32Array(N),E=new Float32Array(N),rb=max(1,round(6*s));
     const blur=(d,r,nc)=>{
       const L=cw*4,n=2*r+1,row=new Float32Array(L),ring=new Uint8Array(L*(r+1)),acc=new Float32Array(L);
       for(let j=0;j<ch;j++){
@@ -109,14 +109,20 @@
     };
     const rr=floor(1.2*s);if(rr){blur(D,rr,3);if(!dark)blur(D2,rr,1)}
     for(let i=0,o=0;i<N;i++,o+=4)A[i]=(D[o]+D[o+1]+D[o+2]+D2[o])/240;
-    const box=(a,b,lines,len,ls,es)=>{
-      for(let j=0;j<lines;j++){
-        const o=j*ls;let acc=0;
-        for(let i=-rb;i<=rb;i++)acc+=a[o+min(len-1,max(0,i))*es];
-        for(let i=0;i<len;i++){b[o+i*es]=acc/(2*rb+1);acc+=a[o+min(len-1,i+rb+1)*es]-a[o+max(0,i-rb)*es]}
-      }
+    // box blur of A into E: each row is blurred across, then the column sums slide down a ring of the 2*rb+2 rows in play
+    const nb=2*rb+1,RW=nb+1,rowbuf=new Float32Array(RW*cw),cs=new Float64Array(cw);let nr=0;
+    const across=j=>{
+      const o=j*cw,q=j%RW*cw;let acc=0;
+      for(let i=-rb;i<=rb;i++)acc+=A[o+min(cw-1,max(0,i))];
+      for(let i=0;i<cw;i++){rowbuf[q+i]=acc/nb;acc+=A[o+min(cw-1,i+rb+1)]-A[o+max(0,i-rb)]}
     };
-    box(A,B,ch,cw,cw,1);box(B,E,cw,ch,1,cw);
+    for(let i=-rb;i<=rb;i++){const j=min(ch-1,max(0,i));while(nr<=j)across(nr++);const q=j%RW*cw;for(let c=0;c<cw;c++)cs[c]+=rowbuf[q+c]}
+    for(let j=0;j<ch;j++){
+      const o=j*cw,a2=min(ch-1,j+rb+1),s2=max(0,j-rb);
+      while(nr<=a2)across(nr++);
+      const qa=a2%RW*cw,qs=s2%RW*cw;
+      for(let c=0;c<cw;c++){E[o+c]=cs[c]/nb;cs[c]+=rowbuf[qa+c]-rowbuf[qs+c]}
+    }
     const band=u=>sat((u*s-1.5)/1.5),m1=band(8.3),m2=band(3.2),m3=band(2.6),pa=v.paper*.01,gr=v.granulation*.01,hp=new Float32Array(cw);
     const [k0,k1,k2,k3]=K,Z=G.map(g=>dark?g-255:g),Y=dark?255:0;
     for(let j=0,i=0,o=0;j<ch;j++){

@@ -7,7 +7,7 @@
       const ink=blend(col,light?hue(floor(r[3]*3),r[4]*.3):l<110?hue([3,4,4][floor(r[3]*3)],0):r[3]<.5?cs[0]:cs[4],pr*(light?mix(.45,.65,r[5]):mix(.7,1,r[5])));
       const ts=[0,20,11,14,24,34,30][kind]*mix(.85,1.2,r[6])*mix(.8,1.35,pr),ang=kind===3?[0,45,90,135][floor(r[7]*4)]:0,sp=r.slice(8);
       if(!kind||pr<=0)return {col};
-      const n=max(2,round(ts*s)),g=new OffscreenCanvas(n,n).getContext('2d',{willReadFrequently:true});
+      const n=max(2,round(ts*s)),g=offscreen(n,n).getContext('2d',{willReadFrequently:true});
       g.scale(n/ts,n/ts);g.fillStyle=col;g.fillRect(0,0,ts,ts);g.fillStyle=ink;
       const dot=(x,y,r)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){g.beginPath();g.arc(x+i*ts,y+j*ts,r,0,T);g.fill()}};
       if(kind===1){dot(ts*.25,ts*.25,ts*.12);dot(ts*.75,ts*.75,ts*.12)}
@@ -73,7 +73,7 @@
     C.restore();
     // Padding: clipped inner shadows per patch, on a buffer (only that matches across threads); soft, so at most 1280 wide
     if(pf>0){
-      const gs=min(s,2/3),gw=round(W*gs),gh=round(H*gs),g=new OffscreenCanvas(gw,gh).getContext('2d',{willReadFrequently:true});
+      const gs=min(s,2/3),gw=round(W*gs),gh=round(H*gs),g=offscreen(gw,gh).getContext('2d',{willReadFrequently:true});
       for(const [col,op,al,bl,k] of [[pale,'screen',.45,1.2,.8],[dark,'multiply',.5,1,-.5]]){
         g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,gw,gh);
         g.setTransform(gs,0,0,gs,0,0);g.translate(960,540);g.rotate(v.tilt*rad);g.translate(-960,-540);

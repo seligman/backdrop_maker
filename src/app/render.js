@@ -27,16 +27,15 @@ function renderer(queue=[],wake=[]){
     const job=queue.shift();if(!job)return;
     busy=true;
     const finish=()=>{busy=false;next()};
-    const fallback=()=>{
-      if(worker)worker.terminate();worker=null;workerUrl=null;
-      localDraw({...job,done:result=>{job.done(result);finish()},fail:e=>{job.fail(e);finish()}});
-    };
+    const local=()=>localDraw({...job,done:result=>{job.done(result);finish()},fail:e=>{job.fail(e);finish()}});
+    // A worker that cannot start or dies takes every renderer to the main thread; one failed paint only retries here.
+    const fallback=()=>{if(worker)worker.terminate();worker=null;workerUrl=null;local()};
     if(!workerUrl){fallback();return}
     try{
       if(!worker)worker=new Worker(workerUrl);
       worker.onerror=e=>{e.preventDefault();fallback()};
       worker.onmessage=e=>{
-        if(e.data.error){fallback();return}
+        if(e.data.error){local();return}
         job.done(e.data.image);finish();
       };
       worker.postMessage({state:job.state,width:job.width});

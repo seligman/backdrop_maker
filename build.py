@@ -87,7 +87,10 @@ def inline_urls(css, path):
 
 def inside(path):
     here = os.path.realpath(HERE)                            # realpath: a symlink to a file elsewhere is outside too
-    return os.path.commonpath([here, os.path.realpath(path)]) == here
+    try:
+        return os.path.commonpath([here, os.path.realpath(path)]) == here
+    except ValueError:                                       # a different drive (Windows) is outside too
+        return False
 
 
 def expand(path, stack=()):
@@ -127,8 +130,44 @@ def expand(path, stack=()):
     return ''.join(out)
 
 
+def check_palettes():
+    """The palettes in engine/catalogue.js: one name, one colour set, one menu group each."""
+    path = os.path.join(HERE, 'src', 'engine', 'catalogue.js')
+    if not os.path.isfile(path):
+        return
+    src = read(path)
+    # Every line of a palette block must be a palette written the one way this check reads (a line it
+    # skipped could add or replace a palette unseen), so anything else in a block stops the build.
+    entry = re.compile(r"  '((?:[^'\\]|\\.)*)':'((?:[0-9a-f]{6} ){4}[0-9a-f]{6})',?")
+    found = []
+    for block in re.finditer(r'Object\.entries\(\{\n(.*?)^\}\)', src, re.S | re.M):
+        first = src.count('\n', 0, block.start(1)) + 1
+        for k, line in enumerate(block.group(1).split('\n')):
+            if not line.strip():
+                continue
+            m = entry.fullmatch(line)
+            if not m:
+                raise BuildError(f"{rel(path)}:{first + k}: a palette is written  'Name':'rrggbb rrggbb rrggbb rrggbb rrggbb',"
+                                 f"  (two spaces in, lower-case hex, nothing after it), not: {line.strip()}")
+            found.append(m.groups())
+    names = [n.replace("\\'", "'") for n, _ in found]
+    for what, keys in (('name', names), ('colours', [c for _, c in found])):
+        dup = sorted({k for k in keys if keys.count(k) > 1})
+        if dup:
+            raise BuildError(f'{rel(path)}: palette {what} used twice: {dup[0]!r}')
+    m = re.search(r'const paletteGroups=\[(.*?)\n\];', src, re.S)
+    listed = [n.replace("\\'", "'") for n in re.findall(r"'((?:[^'\\]|\\.)*)'", re.sub(r"^  \['(?:[^'\\]|\\.)*',", '[', m.group(1), flags=re.M))] if m else []
+    for n in listed:
+        if n not in names:
+            raise BuildError(f'{rel(path)}: paletteGroups lists {n!r}, which is not a palette')
+    for n in names:
+        if listed.count(n) != 1:
+            raise BuildError(f'{rel(path)}: palette {n!r} is in {listed.count(n)} paletteGroups groups, not one')
+
+
 def assemble():
     """The page as built, without its notice line."""
+    check_palettes()
     return expand(PAGE)
 
 

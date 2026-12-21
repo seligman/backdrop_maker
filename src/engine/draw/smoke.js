@@ -13,7 +13,7 @@
       const n0=N[k],n1=N[(k+1)&65535],n2=N[(k+256)&65535],n3=N[(k+257)&65535];
       gx+=c*s*6*fx*(1-fx)*(n1-n0+(n3-n2-n1+n0)*b);gy+=c*s*6*fy*(1-fy)*(n2-n0+(n3-n2-n1+n0)*a);
     };
-    const B=new OffscreenCanvas(480,270),D=B.getContext('2d',{willReadFrequently:true});D.scale(.25,.25);D.lineCap=D.lineJoin='round';D.lineWidth=6;
+    const B=offscreen(480,270),D=B.getContext('2d',{willReadFrequently:true});D.scale(.25,.25);D.lineCap=D.lineJoin='round';D.lineWidth=6;
     C.globalCompositeOperation=dark?'screen':'multiply';
     src.forEach(([x0,y0,hr],j)=>{
       const r=random(40+j),to=r()*260,lean=wind+(r()-.5)*.12,kk=(2+3*r())*P,ph=r()*T;
@@ -36,7 +36,7 @@
       }
     });
     if(v.glow){
-      const re=(o,w,h)=>{const b=new OffscreenCanvas(w,h),x=b.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(o,0,0,w,h);return b};
+      const re=(o,w,h)=>{const b=offscreen(w,h),x=b.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(o,0,0,w,h);return b};
       C.imageSmoothingQuality='high';C.drawImage(re(re(re(re(B,240,135),120,68),240,135),480,270),0,0,W,H);
       C.globalAlpha=.5;C.drawImage(B,0,0,W,H);C.globalAlpha=1;
     }

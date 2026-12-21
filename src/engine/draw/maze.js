@@ -123,6 +123,7 @@
       C.closePath();
     }
     // Gradient and By path: a colour field interpolated along each wall, filled into the walls as a pixel pattern
+    // (sampled at most twice per design unit, then scaled up: the field varies over whole path widths)
     const bucket=pal.map(()=>[]),flow=[];for(let k=0;k<N;k++)(cut||isl[k]?bucket[col[k]]:flow).push(k);
     if(flow.length){
       const U=new Float32Array(N),off=[1,nx,-1,-nx],lut=Array.from({length:256},(_,i)=>{const u=i/255*RL,k=min(RL-1,floor(u));return rgb(blend(route[k],route[k+1],u-k))});
@@ -132,17 +133,17 @@
         for(let i=0;i<Q.length;i++){const k=Q[i];for(let r=0;r<4;r++)if(mk[k]>>r&1&&D[k+off[r]]<0){D[k+off[r]]=D[k]+1;Q.push(k+off[r])}}
         for(const k of flow)U[k]=(1-cos(D[k]/per*T))/2;
       }
-      const w=canvas.width,h2=canvas.height,buf=new OffscreenCanvas(w,h2),img=buf.getContext('2d').createImageData(w,h2),px=img.data;
+      const gs=min(s,2),w=Math.ceil(canvas.width*gs/s),h2=Math.ceil(canvas.height*gs/s),buf=offscreen(w,h2),img=buf.getContext('2d').createImageData(w,h2),px=img.data;
       for(let j=0,o=0;j<h2;j++){
-        const gy=((j+.5)/s-oy)/d,y0=round(gy),fy=gy-y0,ay=abs(fy);
+        const gy=((j+.5)/gs-oy)/d,y0=round(gy),fy=gy-y0,ay=abs(fy);
         for(let i=0;i<w;i++,o+=4){
-          const gx=((i+.5)/s-ox)/d,x0=round(gx),fx=gx-x0,ax=abs(fx),k=x0+y0*nx,r=ax>ay?(fx>0?0:2):(fy>0?1:3);
+          const gx=((i+.5)/gs-ox)/d,x0=round(gx),fx=gx-x0,ax=abs(fx),k=x0+y0*nx,r=ax>ay?(fx>0?0:2):(fy>0?1:3);
           let u=U[k];if(mk[k]>>r&1)u+=(U[k+off[r]]-u)*max(ax,ay);
           const c=lut[u*255+.5|0];px[o]=c[0];px[o+1]=c[1];px[o+2]=c[2];px[o+3]=255;
         }
       }
       buf.getContext('2d').putImageData(img,0,0);C.beginPath();for(const k of flow)tile(ox+k%nx*d,oy+(k/nx|0)*d,mk[k]);
-      C.save();C.setTransform(1,0,0,1,0,0);C.fillStyle=C.createPattern(buf,'no-repeat');C.fill();C.restore();
+      C.save();C.setTransform(1,0,0,1,0,0);const pt=C.createPattern(buf,'no-repeat');pt.setTransform(new DOMMatrix([s/gs,0,0,s/gs,0,0]));C.fillStyle=pt;C.fill();C.restore();
     }
     bucket.forEach((ks,c)=>{if(!ks.length)return;C.beginPath();for(const k of ks)tile(ox+k%nx*d,oy+(k/nx|0)*d,mk[k]);fill(pal[c])});
   }
