@@ -65,7 +65,7 @@ const designs = [
     range('rings','Orbital paths',8,2,16),range('tilt','Inclination',-21,-75,75,'°'),
     range('size','Planet radius',207,52,344),range('moons','Satellites',6,0,12),
     toggle('dashes','Dashed paths'),starsOn]),
-  design('bloom','Bloom','Abstract','Sorbet',958725,13,[
+  design('bloom','Soft Folds','Abstract','Sorbet',958725,13,[
     range('petals','Folds',3,1,7),range('scale','Fold width',78,25,130,'%'),
     range('curve','Bend',61,0,100,'%'),range('angle','Rotation',-36,-180,180,'°'),
     range('soft','Softness',40,0,100,'%')]),
@@ -365,12 +365,17 @@ Object.assign(palettes,Object.fromEntries(Object.entries({
   'USDA tomato ripeness':'a61c1e c74034 d97b58 e3a857 c9c17f',
   'Beer SRM':'261716 8d4c32 bf813a d5bc26 f8f753'
 }).map(([n,s])=>[n,s.split(' ').map(x=>'#'+x)])));
+// Two for Bloom.
+Object.assign(palettes,Object.fromEntries(Object.entries({
+  'Cobalt':'04123c 0038d2 0b70f2 3fb2ff b4cbdc',
+  'Black and gold':'000000 16181b 373a3f b8912f e3d999'
+}).map(([n,s])=>[n,s.split(' ').map(x=>'#'+x)])));
 // How the menu lists the palettes: every palette in exactly one group (build.py checks).
 const paletteGroups=[
   ['Nature and animals',['Bamboo','Coast','Golden pheasant','Gouldian finch','Green-and-black poison dart frog','Harbor','Iris','Iris II','Kingfisher','Lagoon','Lagoon II','Lavender','Mandrill','Meadow','Meadowlight','Mesa','Ocean','Paddy','Peacock','Peacock II','Phoenix','Pine','Rainbow lorikeet','Reef','Riviera','Sakura','Scarlet macaw','Seaglass','Seahorse']],
   ['Sky and weather',['Accretion','Afterglow','Alpenglow','Andromeda','Arctic','Aurora borealis','Borealis','Comet','Corona','Daybreak','Dusk','European EAQI','Glacier','Ice','Koppen climates','Midnight','Moonlight','Nebula','NEXRAD radar','Regolith','Saffir-Simpson hurricane','Solstice','Stardust','Supercell sky','Tempest','Twilight rose','US AQI','Warming stripes','Weather map temperatures']],
-  ['Science and materials',['Anodised titanium','Brass','Charcoal','Copper','Deep time','Ember','Ember II','Flame test','Gems by hardness','Graphite','Indigo','Jade','Lapis','Mahogany','Mineral','Nacre','Neon sign','Oak','Opal','Silver','Spectrum','Spectrum II','Stainless heat tint','Ultramarine','Ultraviolet','Universal indicator','Volcanic','Walnut']],
-  ['Art, design and culture',['Azulejo','Bauhaus','Beacon','Brick to mint','Brocade','Calico','Ceramic','Crayola 8-box','Fiesta original glazes','Filigree','Heraldic tinctures','Highlighters','Impasto','Incense','Ink on paper','Lamplight','Loom','Lullaby','Memphis Milano','Old masters\' pigments','Olive to lilac','Olympic rings','Pantone years 2007-2023','Pastel','Porcelain','Rosewater','Salubra 1959 keyboard','Terracotta','Tibetan prayer flags','Wash','Zellige']],
+  ['Science and materials',['Anodised titanium','Brass','Charcoal','Cobalt','Copper','Deep time','Ember','Ember II','Flame test','Gems by hardness','Graphite','Indigo','Jade','Lapis','Mahogany','Mineral','Nacre','Neon sign','Oak','Opal','Silver','Spectrum','Spectrum II','Stainless heat tint','Ultramarine','Ultraviolet','Universal indicator','Volcanic','Walnut']],
+  ['Art, design and culture',['Azulejo','Bauhaus','Beacon','Black and gold','Brick to mint','Brocade','Calico','Ceramic','Crayola 8-box','Fiesta original glazes','Filigree','Heraldic tinctures','Highlighters','Impasto','Incense','Ink on paper','Lamplight','Loom','Lullaby','Memphis Milano','Old masters\' pigments','Olive to lilac','Olympic rings','Pantone years 2007-2023','Pastel','Porcelain','Rosewater','Salubra 1959 keyboard','Terracotta','Tibetan prayer flags','Wash','Zellige']],
   ['Scientific color maps',['Batlow','BRG (blue, red, green)','Buda','Cividis','CMR map','Cool (cyan to magenta)','Gist earth','Hawaii','Helix','Inferno','Magma','Plasma','Purple to amber','Seismic','Terrain to sky','Thermal','Turbo','Viridis','Yellow-green-blue','Yellow-orange-red']],
   ['Chart palettes',['ColorBrewer Set1','IBM Carbon categorical','Tableau 10 (tab10)','Tol bright','Tol muted']],
   ['Retro computers',['Apple II lo-res','Classic Mac 16','Colodore C64','CPC off-primaries','Intellivision STIC','PICO-8','VIC-20 VIC chip','Windows 16 dark then bright','ZX Spectrum']],
@@ -535,8 +540,12 @@ const newestDesigns=[
   choice('detail','Detail',2,['Coarse','Medium','Fine']),toggle('reverse','Reverse hue order',false)])
 ];
 
-// The designs added in December 2026, from WPTK's fork of the studio (github.com/WPTK/backdrop_maker). The New filter shows them.
+// The designs added in December 2026, which the New filter shows: Bloom, and those from WPTK's fork of the studio (github.com/WPTK/backdrop_maker).
 const addedDesigns=[
+  design('fullbloom','Bloom','Abstract','Cobalt',1733,0,[
+    range('folds','Folds',18,10,30),range('curl','Curl',100,30,150,'%'),range('lobes','Lobes',50,0,100,'%'),range('light','Light angle',-55,-90,90,'°',5),
+    choice('coloring','Coloring',0,['Satin','Matte','Gold flecks','Gold leaf']),choice('back','Backdrop',0,['Light','Dark','Plain']),
+    range('zoom','Zoom',100,60,250,'%',5),range('panx','Move sideways',0,-100,100,'%',5),range('pany','Move up or down',0,-100,100,'%',5)]),
   design('magnet','Field Lines','Abstract','Ember',13013,6,[
     range('poles','Poles',5,2,7),range('lines','Lines per pole',34,12,64,'',2),
     range('glow','Glow',60,0,100,'%',5),toggle('filings','Iron filings',false)]),

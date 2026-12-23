@@ -50,6 +50,7 @@ $('#randomize').onclick=()=>commit(s=>{
   s.seed=newSeed(s.seed);if(!locks.palette)s.colors=[...options[Math.floor(Math.random()*options.length)]];
   if(locks.settings)return;
   for(const c of byId[s.id].controls){
+    if(s.id==='fullbloom'&&/^(zoom|pan[xy])$/.test(c.id))continue;   // Bloom's framing stays: at random, the flower is often half off the picture
     if(c.type==='toggle')s.values[c.id]=Math.random()<(c.init ? .74 : .34);
     else if(c.type==='choice')s.values[c.id]=Math.floor(Math.random()*c.options.length);
     else{

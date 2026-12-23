@@ -159,5 +159,6 @@ const blurbs={
   mondrian:'A matte canvas cut by thick painted lines into unequal blocks of cream and colour.',
   physarum:'A living network of glowing trails, grown by thousands of tiny agents following each other.',
   sunflower:'Glossy beads packed at the golden angle spiral outward from an off-centre heart.',
+  fullbloom:'A big flower of folded satin sheets stands in a soft studio light, or in matte black flecked with gold.',
   tenprint:'Rounded diagonal slashes flip at random to build a drifting maze, in patches of slowly changing colour.'
 };

@@ -1,6 +1,6 @@
 # Backdrop wallpaper studio
 
-This is a wallpaper maker that fits in a single HTML page.  It has 160 procedurally drawn designs and 175 palettes, and you can tweak each design's own settings, along with its palette, seed, brightness and grain.  When it looks right, you can export a PNG at the size of your screen, at one of a bunch of common desktop and phone sizes, or at any size up to 8192 pixels on a side.  It'll also export a whole set of sizes at once.
+This is a wallpaper maker that fits in a single HTML page.  It has 161 procedurally drawn designs and 177 palettes, and you can tweak each design's own settings, along with its palette, seed, brightness and grain.  When it looks right, you can export a PNG at the size of your screen, at one of a bunch of common desktop and phone sizes, or at any size up to 8192 pixels on a side.  It'll also export a whole set of sizes at once.
 
 You can try it out online [here](http://seligman.github.io/backdrop_maker/backdrop_maker.html).  It opens on the gallery of designs:
 
@@ -156,7 +156,7 @@ It reads the engine from these sources, builds the kit's files, writes the kit i
 
 ## Where the newer designs came from
 
-A good chunk of what's here came from WPTK's fork of this folder, <https://github.com/WPTK/backdrop_maker>, which I merged back into this folder in December 2026.  That's where the 74 designs in `addedDesigns`, the 97 palettes after the first 78, and the palette menu's sections came from, along with the crop frame, export sets, the picture sheet, Randomize locks, My palettes, drafts kept across reloads, full addresses and the saved-variations backup.  The fork lists them too.  It takes the 97 palettes from <https://github.com/WPTK/ADSBx-Altitude-Colors>, under the MIT licence.
+A good chunk of what's here came from WPTK's fork of this folder, <https://github.com/WPTK/backdrop_maker>, which I merged back into this folder in December 2026.  That's where the designs in `addedDesigns` (all but Bloom), the 97 palettes after the first 78, and the palette menu's sections came from, along with the crop frame, export sets, the picture sheet, Randomize locks, My palettes, drafts kept across reloads, full addresses and the saved-variations backup.  The fork lists them too.  It takes the 97 palettes from <https://github.com/WPTK/ADSBx-Altitude-Colors>, under the MIT licence.
 
 ## Fonts and licence
 
